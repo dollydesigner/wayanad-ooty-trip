@@ -138,6 +138,13 @@ button:disabled{opacity:.45;cursor:default}
 .nm .awayline,.awayline{display:flex;gap:.45rem;align-items:center;color:var(--care);font-size:.9rem;font-weight:600;margin-top:.35rem}
 .awayline .ic{width:1.1rem;height:1.1rem}
 
+.extra summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;list-style:none}
+.extra summary::-webkit-details-marker{display:none}
+.extra summary:after{content:"";width:.6rem;height:.6rem;border:solid var(--ink2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-.3rem .4rem 0 0}
+.extra[open] summary:after{transform:rotate(-135deg);margin-top:.3rem}
+.extra .line{margin:.9rem calc(var(--gut)*-1) 0;padding:0}.extra .line>li:before{display:none}
+.card.extra{padding-block:.6rem}
+
 /* finish time, docked on top of the tabs */
 .fin{position:fixed;z-index:15;left:0;right:0;bottom:calc(3.7rem + env(safe-area-inset-bottom))}
 #view>.fin{max-width:none}

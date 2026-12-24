@@ -69,18 +69,18 @@
 
   /* ---------- places that are hard with a baby or for elders ---------- */
   const WAYS = [["all", "Come along"], ["car", "Wait in car"], ["hotel", "Stay at hotel"]];
-  const waySeg = (id, w) => `<div class="ways" role="group" aria-label="Those who cannot go">${WAYS.map(([k, t]) => `<button data-a="way" data-id="${id}" data-v="${k}" aria-pressed="${w === k}">${t}</button>`).join("")}</div>`;
+  const waySeg = (id, w, far) => `<div class="ways ${far ? "two" : ""}" role="group" aria-label="Those who cannot go">${WAYS.filter(x => !far || x[0] !== "hotel").map(([k, t]) => `<button data-a="way" data-id="${id}" data-v="${k}" aria-pressed="${w === k}">${t}</button>`).join("")}</div>`;
   function careBlock(r) {
     if (r.done || (r.kind !== "stop" && !r.away)) return "";
     if (r.away && r.way !== "hotel") return `<p class="awayline">${IC.home}<span>Some of you are at the hotel during this stop</span></p>`;
     if (r.it.wait && r.way === r.it.wait) return `<p class="awayline">${IC.home}<span>Not everyone goes. Some stay at Hegde Nagar.</span></p>`;
     if (!r.it.hard && r.way === "all") return "";
-    return `<div class="care"><p>${IC.baby}<span>${r.it.hard ? `<b>Not baby friendly.</b> ${esc(r.it.hard)}` : "<b>Some of you are not going in.</b>"}</span></p>${waySeg(r.id, r.way)}</div>`;
+    return `<div class="care"><p>${IC.baby}<span>${r.it.hard ? `<b>Not baby friendly.</b> ${esc(r.it.hard)}` : "<b>Some of you are not going in.</b>"}</span></p>${waySeg(r.id, r.way, r.it.far)}</div>`;
   }
   const hardRows = c => c.live.filter(r => r.kind === "stop" && r.it.hard && !r.done && !r.here);
-  const allWay = (s, w) => { let n = s; hardRows(E.compute(s, cur)).forEach(r => { n = E.setItem(n, cur, r.id, { w }); }); return n; };
+  const allWay = (s, w) => { let n = s; hardRows(E.compute(s, cur)).forEach(r => { n = E.setItem(n, cur, r.id, { w: w === "hotel" && r.it.far ? "car" : w }); }); return n; };
   function careTop(c) {
-    const h = hardRows(c); if (!h.length || !c.day.rest) return "";
+    const h = hardRows(c); if (h.filter(r => !r.it.far).length < 2 || !c.day.rest) return "";
     const b = (w, t) => `<button data-a="wayall" data-v="${w}" aria-pressed="${h.every(r => r.way === w)}">${t}<small>${finishName(c)} ${clock(E.compute(allWay(st, w), cur).finish)}</small></button>`;
     return `<section class="card caretop"><h3>${IC.baby}${h.length} ${h.length > 1 ? "places are" : "place is"} not baby friendly</h3><p class="note">${h.map(r => esc(nameOf(r))).join(", ")}. Where should those not going wait?</p><div class="ways two">${b("car", "All: wait in car")}${b("hotel", "All: stay at hotel")}</div></section>`;
   }
@@ -113,13 +113,21 @@
 
   const hotelNote = (c, t) => `<p class="note">${t}${c.care.ask ? ` Ask the hotel for ${c.care.ask}.` : ""}</p>`;
   /* ---------- plan ---------- */
+  let moreOpen = false;
+  const elsewhere = r => { const d = r.kind === "stop" && T.days.find(x => x.id !== cur && x.items.some(i => i.id === r.id && i.at === r.it.at && E.isOn(st, x.id, i))); return d ? `Planned on ${d.short}` : ""; };
+  function offRow(r, nm) {
+    const e = elsewhere(r);
+    return `<li class="stop off" id="s-${r.id}"><span class="node" aria-hidden="true"></span><div class="row1"><div class="nm"><h3>${nm}</h3>${e || r.it.hard ? `<p>${[e, r.it.hard ? "Not baby friendly" : ""].filter(Boolean).join(". ")}</p>` : ""}</div>${tool(IC.more, "Details", `data-a="more" data-id="${r.id}" aria-label="Details and order: ${nm}"`)}<button class="sw" role="switch" aria-checked="false" aria-label="${nm}: skipped" data-a="toggle" data-id="${r.id}"><i></i>Skipped</button></div></li>`;
+  }
   function planView() {
     const c = E.compute(st, cur), d = c.day, isToday = todayId() === cur, dt = new Date(d.date + "T00:00"); let n = 0;
     let h = `<div class="dayhead"><h2>${esc(d.title)}</h2><p>${DAYNAMES[dt.getDay()]}, ${esc(d.short)}${isToday ? " · today" : ""}</p></div>`;
     if (isToday) h += liveCard(c);
     h += careTop(c) + '<ol class="line">';
+    let extra = "", extras = 0;
     for (const r of c.rows) {
       const it = r.it, id = r.id, nm = esc(nameOf(r));
+      if (!r.on) { extra += offRow(r, nm); extras++; continue; }
       if (r.on && r.travel > 0 && id !== "start") h += `<li class="leg"><span>${r.moves || !r.place ? "Drive" : "Extra time"} ${dur(r.travel)}${r.km && r.moves ? ` · ${Math.round(r.km)}\u00a0km` : ""}${r.guess ? " (estimate)" : ""}</span><div class="stepper small"><button data-a="drive" data-id="${id}" data-v="-10" aria-label="Drive to ${nm}: 10 minutes less">−10</button><button data-a="drive" data-id="${id}" data-v="10" aria-label="Drive to ${nm}: 10 minutes more">+10</button></div></li>`;
       if (r.kind === "stop" && r.on) n++;
       const node = `<span class="node" aria-hidden="true">${r.done ? IC.tick : r.kind === "hotel" ? IC.home : r.kind === "stop" && r.on ? n : ""}</span>`;
@@ -154,6 +162,7 @@
       h += "</li>";
     }
     h += "</ol>";
+    if (extras) h += `<details class="card extra" ${moreOpen ? "open" : ""}><summary>More places and stops (${extras})</summary><p class="note">Skipped or not planned today. Switch one on to add it.</p><ol class="line">${extra}</ol></details>`;
     h += `<div class="btns foot"><button class="btn wide" data-a="add">${IC.add}Add your own stop</button><button class="btn half" data-a="sharetext">${IC.send}Send ${isToday ? "today's" : "these"} times</button><button class="btn half red" data-a="resetday">Reset this day</button></div>`;
     const bad = c.level !== "ok" || c.closed.length; let a, b;
     if (d.end.by) { a = `${esc(finishName(c))} ${clock(c.finish)}`; b = c.margin < 0 ? `${dur(-c.margin)} after the train leaves` : `${dur(c.margin)} before the train`; }
@@ -184,7 +193,7 @@
     open(`<h2>${esc(it.name)}</h2>${it.warn ? flag("bad", esc(it.warn)) : ""}${hrs ? `<p>${hrs}</p>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${it.check ? flag("warn", esc(it.check)) : ""}
       <div class="btns">${navBtn(r, "half")}${it.tel ? `<a class="btn half" href="tel:${it.tel}">${IC.call}Call</a>` : ""}${live && r.on && !r.here ? `<button class="btn go wide" data-a="arrived" data-id="${id}">We are here now</button>` : ""}</div>
       <label>Order in the day</label><div class="btns" style="margin-top:.3rem"><button class="btn half" data-a="move" data-id="${id}" data-v="-1" ${i ? "" : "disabled"}>Move earlier</button><button class="btn half" data-a="move" data-id="${id}" data-v="1" ${i < o.length - 1 ? "" : "disabled"}>Move later</button></div>
-      ${r.on && r.kind === "stop" && c.day.rest ? `<label>Those who cannot go</label>${waySeg(id, r.way)}` : ""}
+      ${r.on && r.kind === "stop" && c.day.rest ? `<label>Those who cannot go</label>${waySeg(id, r.way, it.far)}` : ""}
       ${r.on && !it.until ? `<label for="mm">Time here, in minutes</label><input id="mm" type="number" inputmode="numeric" min="0" max="900" step="5" value="${r.min}">` : ""}
       ${r.on ? `<div class="two"><label>We arrived at<input id="aa" type="time" value="${r.act.a !== undefined ? toInput(r.act.a) : ""}"></label><label>We left at<input id="ll" type="time" value="${r.act.l !== undefined ? toInput(r.act.l) : ""}"></label></div><p class="note">Fill these in only to correct the real times. Leave empty if not reached yet.</p>` : ""}
       <div class="btns"><button class="btn go wide" data-a="moresave" data-id="${id}">Save</button>${it.custom ? `<button class="btn half red" data-a="del" data-id="${id}">Delete stop</button>` : ""}<button class="btn half" data-a="close">Close</button></div>`);
@@ -253,12 +262,14 @@
     const k = st.checks || {};
     return `<div class="dayhead"><h2>To do</h2><p>Tick each one when it is settled</p></div><section class="card">${T.checks.slice().sort((a, b) => !!k[a.id] - !!k[b.id]).map(c => `<label class="pick"><input type="checkbox" data-a="check" data-id="${c.id}" ${k[c.id] ? "checked" : ""}><span ${k[c.id] ? 'style="opacity:.6"' : ""}>${c.hot && !k[c.id] ? '<b style="color:var(--bad)">Important: </b>' : ""}${esc(c.t)}${c.n ? `<small>${esc(c.n)}</small>` : ""}</span></label>`).join("")}</section>`;
   }
+  const isEasy = () => !E.isOn(st, "d6", E.item(st, "d6", "soochipara")) && E.isOn(st, "d6", E.item(st, "d6", "banasura"));
   function setView() {
     const [pct, pad] = E.buffer(st), b = Array.isArray(st.buf) ? "custom" : st.buf || "normal", hot = ["mysuru", "capital", "fairstay", "president"];
     const seg = (id, n, t) => `<button data-a="buf" data-v="${id}" aria-pressed="${b === id}">${n}<small>${t}</small></button>`;
     return `<div class="dayhead"><h2>Settings</h2><p>Changes are saved on this phone</p></div>${canSave ? "" : '<div class="flag bad">' + IC.warn + "<span>This browser is not saving changes. Open the site in Chrome or Safari, not in private mode.</span></div>"}
       <section class="card"><h3>How much delay to expect</h3><p class="note">Added to every drive, for traffic, ghat roads and getting everyone back in the car.</p><div class="seg">${seg("light", "Light", "+20%, 5 min")}${seg("normal", "Normal", "+35%, 10 min")}${seg("heavy", "Heavy", "+60%, 15 min")}</div>
         <div class="two"><label>Extra on drives, %<input type="number" inputmode="numeric" min="0" max="200" step="5" value="${pct}" data-c="pct"></label><label>Extra per stop, min<input type="number" inputmode="numeric" min="0" max="60" step="5" value="${pad}" data-c="pad"></label></div></section>
+      <section class="card"><h3>Plan for the tour days</h3><p class="note">Changes 30 Dec, 31 Dec and 1 Jan together. Both include Pykara on the way to Ooty. Your own changes on those days are replaced; you can undo.</p><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="plan" data-v="best" aria-pressed="${!isEasy()}">Big sights<small>Soochipara, zipline, 900 Kandi. Some wait at the hotel on 30 Dec.</small></button><button data-a="plan" data-v="easy" aria-pressed="${isEasy()}">Easy places<small>Banasura Dam, Honey Museum. Everyone can go to most of them.</small></button></div></section>
       <section class="card"><h3>Start time each day</h3>${T.days.map(d => `<div class="trow"><span>${esc(d.short)}<small>${esc(d.start.name)}</small></span><input type="time" aria-label="Start ${esc(d.short)}" value="${toInput(((st.days || {})[d.id] || {}).s ?? d.start.time)}" data-c="start" data-id="${d.id}"></div>`).join("")}</section>
       <section class="card"><h3>Reach the hotel by</h3><p class="note">The bar turns amber or red when the plan is later than this.</p>${T.days.filter(d => !d.end.by).map(d => `<div class="trow"><span>${esc(d.short)}<small>${esc(d.end.name)}</small></span><input type="time" aria-label="Target ${esc(d.short)}" value="${toInput(((st.days || {})[d.id] || {}).t ?? d.end.target)}" data-c="target" data-id="${d.id}"></div>`).join("")}</section>
       <section class="card"><h3>Hotels</h3>${hot.map(i => { const p = E.place(st, i); return `<div class="trow"><span>${esc(p.name)}<small>${p.moved ? "Your location" : i === "mysuru" ? "Not saved yet" : "From Google Maps"}</small></span><button class="btn" data-a="hotel" data-id="${i}">Change</button></div>`; }).join("")}</section>
@@ -306,6 +317,10 @@
     way(id, v) {
       const inDlg = dlg.open; edit(s => { s.i = s.i || {}; s.i[id] = Object.assign({}, s.i[id], { w: v }); }); if (inDlg) moreDlg(id);
       const k = E.compute(st, cur).care; toast((v === "hotel" && k ? (k.drop ? "Hotel drop" : "Hotel stay") + (k.pick ? " and pickup added. " : " added. ") : v === "car" ? "They wait in the car. " : "Everyone goes. ") + after(), true);
+    },
+    plan(id, v) {
+      const n = E.clone(st); n.days = n.days || {}; for (const d of ["d6", "d7", "d8"]) { const o = n.days[d] || {}, p = v === "easy" ? E.clone(T.plans.easy[d]) : {}; if (o.a) p.a = o.a; if (o.t !== undefined) p.t = o.t; n.days[d] = p; }
+      change(n, v === "easy" ? "Easy places plan set for 30 Dec to 1 Jan." : "Big sights plan set for 30 Dec to 1 Jan.");
     },
     wayall(id, v) { change(allWay(st, v)); toast((v === "hotel" ? "They stay at the hotel. " : "They wait in the car. ") + after(), true); },
     until(id, v) { bump(id, "u", 0, +v, -900); toast(after(), true); },
@@ -360,6 +375,7 @@
     if (b.dataset.a !== "undo" || b.closest("#toast")) { if (b.closest("#toast")) toastEl.hidden = true; }
     if (A[b.dataset.a]) A[b.dataset.a](b.dataset.id, b.dataset.v);
   });
+  document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("extra")) moreOpen = e.target.open; }, true);
   $("#undo").addEventListener("click", doUndo);
   document.addEventListener("change", e => {
     const x = e.target, a = x.dataset.a, c = x.dataset.c;

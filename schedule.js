@@ -65,7 +65,7 @@
     }
     const isOn = (st, id, it) => { const e = (dst(st, id).i || {})[it.id] || {}; return e.on === undefined ? !it.off : !!e.on; };
     /* What those who cannot manage a place do there: "all" = come along, "car" = wait in the car, "hotel" = stay at the hotel. */
-    const way = (st, id, it) => ((dst(st, id).i || {})[it.id] || {}).w || it.wait || (it.hard ? "car" : "all");
+    const way = (st, id, it) => ((dst(st, id).i || {})[it.id] || {}).w || it.wait || (it.hard && it.plan) || (it.hard ? "car" : "all");
     /* One drop before the first "hotel" place and, where the day ends elsewhere, one pickup after the last.
        A detour over 45 minutes is not worth it: then they stay from the morning, or until the last place of the day. */
     function care(st, id, ids) {
