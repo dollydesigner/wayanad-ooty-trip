@@ -61,11 +61,29 @@
   const finAfter = (id, patch) => { const c = E.compute(E.setItem(st, cur, id, patch), cur); return `${finishName(c)} by ${clock(c.finish)}.`; };
 
   const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const IC = { nav: svg('<path d="M20 4 4 10.5l7 2.5 2.5 7z"/>'), more: svg('<path d="M5 7h14M5 12h14M5 17h8"/>'), call: svg('<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>'), pin: svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), tick: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), warn: svg('<path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1"/>'), info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'), add: svg('<path d="M12 5v14M5 12h14"/>'), send: svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 13v6h14v-6"/>') };
+  const IC = { nav: svg('<path d="M20 4 4 10.5l7 2.5 2.5 7z"/>'), more: svg('<path d="M5 7h14M5 12h14M5 17h8"/>'), call: svg('<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>'), pin: svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), tick: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), warn: svg('<path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1"/>'), info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'), baby: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9 10.5v.1M15 10.5v.1M9 14.8c1.8 1.6 4.2 1.6 6 0M12 3.5c-1.6 1-1.4 3 .4 3"/>'), home: svg('<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/>'), add: svg('<path d="M12 5v14M5 12h14"/>'), send: svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 13v6h14v-6"/>') };
   const flag = (k, t) => `<div class="flag ${k}">${k === "ok" ? IC.info : IC.warn}<span>${t}</span></div>`;
   const stepper = (a, id, v, less, val, more) => `<div class="stepper"><button data-a="${a}" data-id="${id}" data-v="-${v}" aria-label="${less}">−${v}</button><b>${val}</b><button data-a="${a}" data-id="${id}" data-v="${v}" aria-label="${more}">+${v}</button></div>`;
   const tool = (icon, label, attrs, tag) => `<${tag || "button"} class="tool" ${attrs}>${icon}${label}</${tag || "button"}>`;
   const navTool = r => { const u = navUrl(placeOf(r)); return u ? tool(IC.nav, "Navigate", `href="${u}" target="_blank" rel="noopener" aria-label="Navigate to ${esc(nameOf(r))}"`, "a") : ""; };
+
+  /* ---------- places that are hard with a baby or for elders ---------- */
+  const WAYS = [["all", "Come along"], ["car", "Wait in car"], ["hotel", "Stay at hotel"]];
+  const waySeg = (id, w) => `<div class="ways" role="group" aria-label="Those who cannot go">${WAYS.map(([k, t]) => `<button data-a="way" data-id="${id}" data-v="${k}" aria-pressed="${w === k}">${t}</button>`).join("")}</div>`;
+  function careBlock(r) {
+    if (r.done || (r.kind !== "stop" && !r.away)) return "";
+    if (r.away && r.way !== "hotel") return `<p class="awayline">${IC.home}<span>Some of you are at the hotel during this stop</span></p>`;
+    if (r.it.wait && r.way === r.it.wait) return `<p class="awayline">${IC.home}<span>Not everyone goes. Some stay at Hegde Nagar.</span></p>`;
+    if (!r.it.hard && r.way === "all") return "";
+    return `<div class="care"><p>${IC.baby}<span>${r.it.hard ? `<b>Not baby friendly.</b> ${esc(r.it.hard)}` : "<b>Some of you are not going in.</b>"}</span></p>${waySeg(r.id, r.way)}</div>`;
+  }
+  const hardRows = c => c.live.filter(r => r.kind === "stop" && r.it.hard && !r.done && !r.here);
+  const allWay = (s, w) => { let n = s; hardRows(E.compute(s, cur)).forEach(r => { n = E.setItem(n, cur, r.id, { w }); }); return n; };
+  function careTop(c) {
+    const h = hardRows(c); if (!h.length || !c.day.rest) return "";
+    const b = (w, t) => `<button data-a="wayall" data-v="${w}" aria-pressed="${h.every(r => r.way === w)}">${t}<small>${finishName(c)} ${clock(E.compute(allWay(st, w), cur).finish)}</small></button>`;
+    return `<section class="card caretop"><h3>${IC.baby}${h.length} ${h.length > 1 ? "places are" : "place is"} not baby friendly</h3><p class="note">${h.map(r => esc(nameOf(r))).join(", ")}. Where should those not going wait?</p><div class="ways two">${b("car", "All: wait in car")}${b("hotel", "All: stay at hotel")}</div></section>`;
+  }
 
   /* ---------- live card ---------- */
   function liveCard(c) {
@@ -93,21 +111,22 @@
     toast(`Added ${dur(v)}. ` + after(), true);
   }
 
+  const hotelNote = (c, t) => `<p class="note">${t}${c.care.ask ? ` Ask the hotel for ${c.care.ask}.` : ""}</p>`;
   /* ---------- plan ---------- */
   function planView() {
     const c = E.compute(st, cur), d = c.day, isToday = todayId() === cur, dt = new Date(d.date + "T00:00"); let n = 0;
     let h = `<div class="dayhead"><h2>${esc(d.title)}</h2><p>${DAYNAMES[dt.getDay()]}, ${esc(d.short)}${isToday ? " · today" : ""}</p></div>`;
     if (isToday) h += liveCard(c);
-    h += '<ol class="line">';
+    h += careTop(c) + '<ol class="line">';
     for (const r of c.rows) {
       const it = r.it, id = r.id, nm = esc(nameOf(r));
       if (r.on && r.travel > 0 && id !== "start") h += `<li class="leg"><span>${r.moves || !r.place ? "Drive" : "Extra time"} ${dur(r.travel)}${r.km && r.moves ? ` · ${Math.round(r.km)}\u00a0km` : ""}${r.guess ? " (estimate)" : ""}</span><div class="stepper small"><button data-a="drive" data-id="${id}" data-v="-10" aria-label="Drive to ${nm}: 10 minutes less">−10</button><button data-a="drive" data-id="${id}" data-v="10" aria-label="Drive to ${nm}: 10 minutes more">+10</button></div></li>`;
       if (r.kind === "stop" && r.on) n++;
-      const node = `<span class="node" aria-hidden="true">${r.done ? IC.tick : r.kind === "stop" && r.on ? n : ""}</span>`;
+      const node = `<span class="node" aria-hidden="true">${r.done ? IC.tick : r.kind === "hotel" ? IC.home : r.kind === "stop" && r.on ? n : ""}</span>`;
       const cls = `stop ${id === "start" ? "first" : id === "end" ? "last" : r.kind} ${r.on ? "" : "off"} ${r.done ? "done" : ""} ${r.here ? "here" : ""}`;
       if (id === "start") {
         h += `<li class="${cls}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3><p class="time" data-t="${id}">${clock(r.leave)}</p></div></div>
-          ${r.done ? "" : `<div class="ctl">${stepper("start", "", 15, "15 minutes earlier", it.train ? "Train time" : "Start time", "15 minutes later")}</div>`}</li>`;
+          ${r.done ? "" : `<div class="ctl">${stepper("start", "", 15, "15 minutes earlier", it.train ? "Train time" : "Start time", "15 minutes later")}</div>`}${c.care && c.care.stay && !r.done ? hotelNote(c, `Some of you stay at ${esc(c.rows[0].place.name)}. ${c.care.pick ? "The pickup is added below." : "You meet them there at the end of the day."}`) : ""}</li>`;
         continue;
       }
       if (id === "end") {
@@ -117,10 +136,16 @@
           <div class="btns">${navBtn(r, "half")}${it.at === "mysuru" || it.hotel ? `<button class="btn half" data-a="hotel" data-id="${it.at}">${IC.pin}Set hotel place</button>` : ""}</div></li>`;
         continue;
       }
+      if (id === "hdrop" || id === "hpick") {
+        const t = id === "hdrop" ? (c.care.pick ? "The pickup is added below." : "No pickup needed. You meet them here at the end of the day.") : "Call them when you start driving back.";
+        h += `<li class="${cls}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3><p class="time" data-t="${id}">${clock(r.arr, r.leave >= 1440 && r.arr >= 1440)} <span>to ${clock(r.leave)}</span></p></div></div>${r.done ? "" : id === "hdrop" ? hotelNote(c, t) : `<p class="note">${t}</p>`}<div class="ctl">${r.done ? "" : stepper("stay", id, 15, "15 minutes less at the hotel", dur(r.min), "15 minutes more at the hotel")}<div class="tools">${navTool(r)}</div></div></li>`;
+        continue;
+      }
       const details = tool(IC.more, "Details", `data-a="more" data-id="${id}" aria-label="Details and order: ${nm}"`);
       h += `<li class="${cls}" id="s-${id}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3>${r.on ? `<p class="time" data-t="${id}">${clock(r.arr, r.leave >= 1440 && r.arr >= 1440)} <span>to ${clock(r.leave)}</span></p>` : ""}</div>${r.on ? "" : details}<button class="sw" role="switch" aria-checked="${!!r.on}" aria-label="${nm}: ${r.on ? "going" : "skipped"}" data-a="toggle" data-id="${id}"><i></i>${r.on ? "Going" : "Skipped"}</button></div>`;
       if (r.on) {
         if (it.warn) h += flag("bad", esc(it.warn));
+        h += careBlock(r);
         if (!r.done) for (const w of r.warn) h += flag(w.k === "short" ? "warn" : "bad", warnText(r, w));
         if (r.wait && !r.done) h += flag("warn", `Opens at ${clock(r.begin)}. You would wait ${dur(r.wait)}.`);
         if (it.show && r.arr < it.show - 120 && !r.done && !r.here) h += flag("ok", `You get here ${dur(it.show - r.arr)} before the show, so earlier stops can be longer.`);
@@ -159,6 +184,7 @@
     open(`<h2>${esc(it.name)}</h2>${it.warn ? flag("bad", esc(it.warn)) : ""}${hrs ? `<p>${hrs}</p>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${it.check ? flag("warn", esc(it.check)) : ""}
       <div class="btns">${navBtn(r, "half")}${it.tel ? `<a class="btn half" href="tel:${it.tel}">${IC.call}Call</a>` : ""}${live && r.on && !r.here ? `<button class="btn go wide" data-a="arrived" data-id="${id}">We are here now</button>` : ""}</div>
       <label>Order in the day</label><div class="btns" style="margin-top:.3rem"><button class="btn half" data-a="move" data-id="${id}" data-v="-1" ${i ? "" : "disabled"}>Move earlier</button><button class="btn half" data-a="move" data-id="${id}" data-v="1" ${i < o.length - 1 ? "" : "disabled"}>Move later</button></div>
+      ${r.on && r.kind === "stop" && c.day.rest ? `<label>Those who cannot go</label>${waySeg(id, r.way)}` : ""}
       ${r.on && !it.until ? `<label for="mm">Time here, in minutes</label><input id="mm" type="number" inputmode="numeric" min="0" max="900" step="5" value="${r.min}">` : ""}
       ${r.on ? `<div class="two"><label>We arrived at<input id="aa" type="time" value="${r.act.a !== undefined ? toInput(r.act.a) : ""}"></label><label>We left at<input id="ll" type="time" value="${r.act.l !== undefined ? toInput(r.act.l) : ""}"></label></div><p class="note">Fill these in only to correct the real times. Leave empty if not reached yet.</p>` : ""}
       <div class="btns"><button class="btn go wide" data-a="moresave" data-id="${id}">Save</button>${it.custom ? `<button class="btn half red" data-a="del" data-id="${id}">Delete stop</button>` : ""}<button class="btn half" data-a="close">Close</button></div>`);
@@ -277,6 +303,11 @@
     day(id) { cur = id; vb = null; whole = false; render(); showDay(); scrollTo(0, 0); },
     toggle(id) { const it = E.item(st, cur, id), on = !E.isOn(st, cur, it); const m = `${on ? "Added" : "Skipped"}: ${it.name}. ${finAfter(id, { on })}`; edit(s => { s.i = s.i || {}; s.i[id] = Object.assign({}, s.i[id], { on }); }, m); },
     stay(id, v) { const it = E.item(st, cur, id); bump(id, "m", it.min, +v, 0); toast(after(), true); },
+    way(id, v) {
+      const inDlg = dlg.open; edit(s => { s.i = s.i || {}; s.i[id] = Object.assign({}, s.i[id], { w: v }); }); if (inDlg) moreDlg(id);
+      const k = E.compute(st, cur).care; toast((v === "hotel" && k ? (k.drop ? "Hotel drop" : "Hotel stay") + (k.pick ? " and pickup added. " : " added. ") : v === "car" ? "They wait in the car. " : "Everyone goes. ") + after(), true);
+    },
+    wayall(id, v) { change(allWay(st, v)); toast((v === "hotel" ? "They stay at the hotel. " : "They wait in the car. ") + after(), true); },
     until(id, v) { bump(id, "u", 0, +v, -900); toast(after(), true); },
     drive(id, v) { bump(id, "d", 0, +v, -600); toast(after(), true); },
     start(id, v) { const c = E.compute(st, cur), key = c.rows[0].act.l !== undefined; edit(s => { if (key) s.a.start.l += +v; else s.s = Math.max(0, c.rows[0].leave + +v); }); toast(after(), true); },

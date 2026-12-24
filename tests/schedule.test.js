@@ -53,3 +53,21 @@ test("reads Google Maps links and plain numbers", () => {
   A.deepEqual(S.parseLL("https://www.google.com/maps/place/13%C2%B004'17.3%22N/@13.0724422,77.6207271,2128m/data=!3m1!8m2!3d13.071469!4d77.626831?entry=ttu"), [13.071469, 77.626831]);
   A.equal(S.parseLL("https://maps.app.goo.gl/abc"), null); A.equal(S.parseLL("hello"), null);
 });
+
+const hotel = (d, ...ids) => ids.reduce((s, i) => E.setItem(s, d, i, { w: "hotel" }), {}), seq = c => c.live.map(r => r.id);
+test("waiting in the car changes no times", () => { for (const d of ["d6", "d7", "d8"]) { let s = {}; for (const r of E.compute({}, d).live) if (r.it.hard) s = E.setItem(s, d, r.id, { w: "car" }); A.equal(fin(s, d), fin({}, d)); } });
+test("31 Dec: they stay from the morning and are collected once, on the way to Ooty", () => {
+  for (const ids of [["soochipara"], ["kandi"], ["soochipara", "attamala", "zipline", "kandi"]]) {
+    const c = E.compute(hotel("d7", ...ids), "d7"), q = seq(c), extra = c.finish - fin({}, "d7");
+    A.ok(c.care.stay && !q.includes("hdrop")); A.equal(q.indexOf("hpick"), q.indexOf("kanthanpara") + 1); A.ok(extra > 0 && extra <= 75, String(extra)); A.ok(row(c, "teagarden").away);
+  }
+});
+test("1 Jan: a short drop and pickup in the middle of the day", () => {
+  const c = E.compute(hotel("d8", "rose"), "d8"), q = seq(c); A.equal(q.indexOf("hdrop"), q.indexOf("rose") - 1); A.equal(q.indexOf("hpick"), q.indexOf("rose") + 1);
+  A.ok(row(c, "hpick").travel > 0 && c.finish > fin({}, "d8")); A.ok(!row(c, "botanical").away && !row(c, "ootylake").away);
+});
+test("30 Dec: a late choice still drops them on the way in", () => { const c = E.compute(hotel("d6", "enooru"), "d6"), q = seq(c); A.equal(q.indexOf("hdrop"), q.indexOf("meenmutty") - 1); A.ok(c.finish - fin({}, "d6") <= 45); });
+test("30 Dec: dropped at tonight's hotel on the way, no pickup", () => { const c = E.compute(hotel("d6", "meenmutty"), "d6"), q = seq(c); A.ok(q.includes("hdrop") && !q.includes("hpick")); A.ok(row(c, "honey").away); });
+test("Wonderla: staying at Hegde Nagar changes no times", () => { const c = E.compute({}, "d4"); A.ok(c.care.stay && !c.care.drop && !c.care.pick); A.equal(c.finish, fin(E.setItem({}, "d4", "wonderla", { w: "all" }), "d4")); });
+test("skipping the hard place removes its drop and pickup", () => { const s = E.setItem(hotel("d8", "pykara"), "d8", "pykara", { on: false }); A.equal(E.compute(s, "d8").care, null); A.equal(fin(s, "d8"), fin(E.setItem({}, "d8", "pykara", { on: false }), "d8")); });
+test("the waiting choice survives a shared link", () => { const s = S.unpack(S.pack(Object.assign({ v: 1 }, hotel("d7", "kandi")))); A.equal(fin(s, "d7"), fin(hotel("d7", "kandi"), "d7")); A.equal(S.clean({ days: { d7: { i: { kandi: { w: "<b>" } } } } }).days.d7.i.kandi.w, undefined); });

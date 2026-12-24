@@ -1,5 +1,7 @@
 /* All trip details. To change something for good, edit this file on github.com (see README).
    Times are minutes after midnight: h(6) = 6:00 am, h(17,30) = 5:30 pm. "min" = minutes spent there.
+   hard = why a place is not baby friendly.  rest = the hotel where some can wait that day (pick:1 = collect them again).
+   wait = already decided where they wait.
    off:1 = starts switched off.  pri 1 = must see, 3 = first to skip.  "q" is the name Google Maps knows the place by.
    Positions and opening hours: Google Maps, 24 Dec 2026, unless "check" says otherwise. */
 (function (root) {
@@ -62,7 +64,7 @@
         start: { at: "eluru", time: h(14, 45), name: "Leave Eluru" },
         items: [{ id: "tea", kind: "meal", name: "Tea stop", min: 15, into: 40, off: 1 }],
         end: { at: "bza", by: h(17, 35), name: "Vijayawada Junction", train: "Train 17211 Kondaveedu Express", note: "Leaves 5:35 pm and reaches Yesvantpur at 9:55 am tomorrow. There is no pantry car, so carry dinner and water." } },
-      { id: "d2", date: "2026-12-26", short: "26 Dec", title: "Bengaluru: rest and a mall", color: "#7a4fb5", factor: 1.45,
+      { id: "d2", date: "2026-12-26", short: "26 Dec", title: "Bengaluru: rest and a mall", color: "#7a4fb5", rest: { at: "stay" }, factor: 1.45,
         start: { at: "ypr", time: h(9, 55), name: "Train reaches Yesvantpur", train: 1 },
         items: [
           { id: "rest", kind: "rest", at: "stay", name: "Hegde Nagar: bath, lunch, rest", min: 300, until: h(16), note: "Kept free until about 4 pm after the night train." },
@@ -75,7 +77,7 @@
           { id: "cubbon", kind: "stop", at: "cubbon", name: "Cubbon Park", min: 60, off: 1, pri: 3, note: "Free, shady park in the city centre." }
         ],
         end: { at: "stay", target: h(21, 30), name: "Back at Hegde Nagar" } },
-      { id: "d3", date: "2026-12-27", short: "27 Dec", title: "Nandi Hills and Adiyogi", color: "#b0532a", factor: 1.13,
+      { id: "d3", date: "2026-12-27", short: "27 Dec", title: "Nandi Hills and Adiyogi", color: "#b0532a", rest: { at: "stay" }, factor: 1.13,
         start: { at: "stay", time: h(8), name: "Leave Hegde Nagar" },
         items: [
           { id: "bfast", kind: "meal", name: "Breakfast on the way", min: 35, into: 30 },
@@ -85,14 +87,14 @@
           { id: "dinner", kind: "meal", name: "Dinner on the way back", min: 45, into: 30, off: 1 }
         ],
         end: { at: "stay", target: h(21, 30), name: "Back at Hegde Nagar" } },
-      { id: "d4", date: "2026-12-28", short: "28 Dec", title: "Wonderla", color: "#0f7f8c", factor: 1.6,
+      { id: "d4", date: "2026-12-28", short: "28 Dec", title: "Wonderla", color: "#0f7f8c", rest: { at: "stay" }, factor: 1.6,
         start: { at: "stay", time: h(9), name: "Leave Hegde Nagar" },
         items: [
-          { id: "wonderla", kind: "stop", at: "wonderla", name: "Wonderla", min: 420, open: h(11), until: h(18), close: h(19), pri: 1, note: "Google Maps shows 11 am to 6 pm on Mondays. Take spare clothes and towels. Lunch is available inside.", check: "Holiday hours can differ. Check wonderla.com." },
+          { id: "wonderla", wait: "hotel", kind: "stop", at: "wonderla", name: "Wonderla", min: 420, open: h(11), until: h(18), close: h(19), pri: 1, note: "Google Maps shows 11 am to 6 pm on Mondays. Take spare clothes and towels. Lunch is available inside.", check: "Holiday hours can differ. Check wonderla.com." },
           { id: "dinner", kind: "meal", name: "Dinner on the way back", min: 45, into: 60, off: 1 }
         ],
         end: { at: "stay", target: h(21), name: "Back at Hegde Nagar" } },
-      { id: "d5", date: "2026-12-29", short: "29 Dec", title: "To Mysuru", color: "#a3357c", factor: 1.3,
+      { id: "d5", date: "2026-12-29", short: "29 Dec", title: "To Mysuru", color: "#a3357c", rest: { at: "mysuru", ask: "early check-in" }, factor: 1.3,
         start: { at: "stay", time: h(8), name: "Leave Hegde Nagar" },
         items: [
           { id: "bfast", kind: "meal", name: "Breakfast on the way", min: 40, into: 60 },
@@ -104,46 +106,46 @@
           { id: "dinner", kind: "meal", name: "Dinner", min: 45, off: 1 }
         ],
         end: { at: "mysuru", target: h(20, 30), name: "Mysuru hotel", hotel: 1, note: "Sleep early. The tour cab comes at 6:00 am tomorrow." } },
-      { id: "d6", date: "2026-12-30", short: "30 Dec", title: "Mysuru to Wayanad", color: "#0b7a5c", factor: 1.5, tour: 1,
+      { id: "d6", date: "2026-12-30", short: "30 Dec", title: "Mysuru to Wayanad", color: "#0b7a5c", rest: { at: "capital", ask: "early check-in" }, factor: 1.5, tour: 1,
         start: { at: "mysuru", time: h(6), name: "Tour cab pickup, Mysuru" },
         items: [
           { id: "bfast", kind: "meal", name: "Breakfast on the way", min: 45, into: 75 },
-          { id: "meenmutty", kind: "stop", at: "meenmutty", name: "Meenmutty Falls", min: 60, open: h(10), close: h(17), last: h(16), pri: 3, note: "The one near Banasura Dam. Slippery rocks and a short trek, hard with a baby or for elders. The other Meenmutty, near Vaduvanchal, is reported closed.", check: "Ask the driver if it is open." },
+          { id: "meenmutty", hard: "Rocky, slippery trek of 500 m or more from the parking.", kind: "stop", at: "meenmutty", name: "Meenmutty Falls", min: 60, open: h(10), close: h(17), last: h(16), pri: 3, note: "The one near Banasura Dam. Slippery rocks and a short trek, hard with a baby or for elders. The other Meenmutty, near Vaduvanchal, is reported closed.", check: "Ask the driver if it is open." },
           { id: "banasura", kind: "stop", at: "banasura", name: "Banasura Sagar Dam", min: 60, open: h(9), close: h(17), last: h(16, 30), pri: 1, note: "Large earth dam with lake views. Speed boats cost extra.", check: "Hours from travel sites: 9 am to 5 pm." },
           { id: "lunch", kind: "meal", name: "Lunch", min: 50 },
           { id: "pookode", kind: "stop", at: "pookode", name: "Pookode Lake", min: 60, open: h(9), close: h(17), last: h(16, 30), pri: 1, note: "Easy lakeside path. Boating costs extra.", check: "Hours from travel sites: 9 am to 5 pm." },
-          { id: "enooru", kind: "stop", at: "enooru", name: "Tribal Village (En Ooru)", min: 90, open: h(9), close: h(17), last: h(16, 30), pri: 2, note: "Cars park below and a jeep takes you up. It was very crowded in the last New Year week.", check: "The tour plan only says 'Tribal Village'. Confirm with the driver." },
+          { id: "enooru", hard: "Jeep ride up to a village on a hill slope.", kind: "stop", at: "enooru", name: "Tribal Village (En Ooru)", min: 90, open: h(9), close: h(17), last: h(16, 30), pri: 2, note: "Cars park below and a jeep takes you up. It was very crowded in the last New Year week.", check: "The tour plan only says 'Tribal Village'. Confirm with the driver." },
           { id: "lakkidi", kind: "stop", at: "lakkidi", name: "Lakkidi View Point", min: 15, pri: 2, note: "Roadside view over the ghat bends. Best before dark." },
           { id: "honey", kind: "stop", at: "honey", name: "Honey Museum", min: 30, open: h(9), close: h(21), pri: 3, note: "Short indoor stop with a shop. Open until 9 pm." },
           { id: "dinner", kind: "meal", name: "Dinner", min: 45, into: 45 }
         ],
         end: { at: "capital", target: h(21), name: "Capital Residency, Sultan Bathery", hotel: 1, note: "No meals are included at this hotel." } },
-      { id: "d7", date: "2026-12-31", short: "31 Dec", title: "Wayanad to Ooty", color: "#a85700", factor: 1.5, tour: 1,
+      { id: "d7", date: "2026-12-31", short: "31 Dec", title: "Wayanad to Ooty", color: "#a85700", rest: { at: "capital", pick: 1, ask: "late check-out" }, factor: 1.5, tour: 1,
         start: { at: "capital", time: h(8), name: "Check out, leave the hotel" },
         items: [
           { id: "bfast", kind: "meal", name: "Breakfast outside", min: 45, into: 10, note: "The hotel plan has no meals, so stop on the way." },
           { id: "teagarden", kind: "stop", at: "teagarden", name: "Tea gardens", min: 20, pri: 3, note: "Photo stop. There are tea estates all along the Meppadi road, so any safe spot will do." },
-          { id: "soochipara", kind: "stop", at: "soochipara", name: "Soochipara Falls", min: 75, open: h(8), close: h(17), last: h(16), pri: 1, note: "About 1 km of steep steps down and back up. Hard with a baby or for elders.", check: "Closing time is from travel sites." },
+          { id: "soochipara", hard: "About 1 km of steep steps down, and the same back up.", kind: "stop", at: "soochipara", name: "Soochipara Falls", min: 75, open: h(8), close: h(17), last: h(16), pri: 1, note: "About 1 km of steep steps down and back up. Hard with a baby or for elders.", check: "Closing time is from travel sites." },
           { id: "lunch", kind: "meal", name: "Lunch", min: 45 },
-          { id: "attamala", kind: "stop", at: "attamala", name: "Attamala Glass Bridge", min: 45, open: h(7), close: h(18), last: h(17), pri: 2, risky: 1, note: "Close to the 2024 landslide area.", warn: "May be closed. Google Maps shows a road closure on the way. Call before you go.", tel: "09745408049" },
-          { id: "zipline", kind: "stop", at: "zipline", name: "Zipline, sky cycle, giant swing", min: 40, open: h(9), close: h(18), last: h(17), pri: 2, note: "On the Meppadi to Chooralmala road. 'Meppadi zipline' nearby is marked temporarily closed.", check: "Check the closing time." },
-          { id: "kandi", kind: "stop", at: "kandi", name: "900 Kandi", min: 120, open: h(6), close: h(18), last: h(16, 30), pri: 1, note: "Forest eco park with its own glass bridge. The last stretch is by jeep, included in this time. Jeep and entry cost extra.", tel: "06235043889" },
+          { id: "attamala", hard: "High glass bridge.", kind: "stop", at: "attamala", name: "Attamala Glass Bridge", min: 45, open: h(7), close: h(18), last: h(17), pri: 2, risky: 1, note: "Close to the 2024 landslide area.", warn: "May be closed. Google Maps shows a road closure on the way. Call before you go.", tel: "09745408049" },
+          { id: "zipline", hard: "Adventure rides, not for babies.", kind: "stop", at: "zipline", name: "Zipline, sky cycle, giant swing", min: 40, open: h(9), close: h(18), last: h(17), pri: 2, note: "On the Meppadi to Chooralmala road. 'Meppadi zipline' nearby is marked temporarily closed.", check: "Check the closing time." },
+          { id: "kandi", hard: "Rough jeep track, then a high glass bridge.", kind: "stop", at: "kandi", name: "900 Kandi", min: 120, open: h(6), close: h(18), last: h(16, 30), pri: 1, note: "Forest eco park with its own glass bridge. The last stretch is by jeep, included in this time. Jeep and entry cost extra.", tel: "06235043889" },
           { id: "kanthanpara", kind: "stop", at: "kanthanpara", name: "Kanthanpara Falls", min: 45, open: h(9), close: h(16, 30), last: h(16), pri: 2, note: "Smaller falls with an easier walk than Soochipara." },
           { id: "dinner", kind: "meal", name: "Dinner on the way", min: 45, into: 100 }
         ],
         end: { at: "fairstay", target: h(21), name: "Hotel Fairstay, Ooty", hotel: 1, note: "Forest and ghat road. Try to pass Gudalur before dark. Ooty nights are very cold." } },
-      { id: "d8", date: "2027-01-01", short: "1 Jan", title: "Ooty to Coimbatore", color: "#1f5fbf", factor: 1.4, tour: 1,
+      { id: "d8", date: "2027-01-01", short: "1 Jan", title: "Ooty to Coimbatore", color: "#1f5fbf", rest: { at: "fairstay", pick: 1, ask: "late check-out" }, factor: 1.4, tour: 1,
         start: { at: "fairstay", time: h(8), name: "Breakfast done, leave the hotel" },
         items: [
           { id: "doddabetta", kind: "stop", at: "doddabetta", name: "Doddabetta Peak", min: 40, open: h(7), close: h(18), last: h(17, 30), pri: 1, note: "Highest point in the Nilgiris. Clearest in the morning, and cold.", check: "Hours from travel sites." },
           { id: "teafactory", kind: "stop", at: "teafactory", name: "Tea Factory and Museum", min: 40, open: h(9), close: h(18), last: h(17, 30), pri: 2, note: "See tea being made, with tasting. Easy for everyone." },
-          { id: "eagle", kind: "stop", at: "eagle", name: "Eagles Dare Adventures", min: 45, open: h(9, 30), close: h(18), last: h(17, 15), pri: 3, note: "Zipline and sky cycle, right beside the Tea Factory. Rides cost extra." },
+          { id: "eagle", hard: "Adventure rides, not for babies. The Tea Factory beside it is easy.", kind: "stop", at: "eagle", name: "Eagles Dare Adventures", min: 45, open: h(9, 30), close: h(18), last: h(17, 15), pri: 3, note: "Zipline and sky cycle, right beside the Tea Factory. Rides cost extra." },
           { id: "botanical", kind: "stop", at: "botanical", name: "Botanical Garden", min: 75, open: h(8), close: h(18, 30), last: h(17, 45), pri: 1, note: "Large lawns and old trees." },
           { id: "lunch", kind: "meal", name: "Lunch", min: 50 },
-          { id: "rose", kind: "stop", at: "rose", name: "Rose Garden", min: 45, open: h(7), close: h(18, 30), last: h(18), pri: 3, note: "Terraced garden with many steps." },
+          { id: "rose", hard: "Terraces with many steps.", kind: "stop", at: "rose", name: "Rose Garden", min: 45, open: h(7), close: h(18, 30), last: h(18), pri: 3, note: "Terraced garden with many steps." },
           { id: "ootylake", kind: "stop", at: "ootylake", name: "Ooty Lake boating", min: 60, open: h(9), close: h(18), last: h(17, 15), pri: 1, note: "Expect a boat queue on New Year's Day." },
           { id: "pine", kind: "stop", at: "pine", name: "Pine Forest", min: 30, open: h(8), close: h(18), last: h(17, 45), pri: 2, note: "Short walk and photos." },
-          { id: "pykara", kind: "stop", at: "pykara", name: "Pykara Falls", min: 60, open: h(8, 30), close: h(17, 30), last: h(16, 45), pri: 2, note: "About 25 km beyond Ooty, away from Coimbatore. Skipping it saves the most time." },
+          { id: "pykara", hard: "Long walk from the parking, then many steps down.", kind: "stop", at: "pykara", name: "Pykara Falls", min: 60, open: h(8, 30), close: h(17, 30), last: h(16, 45), pri: 2, note: "About 25 km beyond Ooty, away from Coimbatore. Skipping it saves the most time." },
           { id: "dinner", kind: "meal", name: "Dinner on the way", min: 45, into: 110 }
         ],
         end: { at: "president", target: h(21, 30), name: "Hotel President Park, Coimbatore", hotel: 1, note: "In Ukkadam. The train is tomorrow at 11:12 am." } },
@@ -163,6 +165,7 @@
       { id: "epass", t: "Agency: Ooty e-pass for the cab", n: "Vehicles from outside the Nilgiris need one. The agency or driver should have it before 31 Dec." },
       { id: "mysuruhotel", t: "Save the Mysuru hotel in Settings", n: "Until then the plan uses Mysuru railway station." },
       { id: "capital", t: "Confirm Capital Residency is the one in Sultan Bathery", n: "Google Maps shows it at Capital Tower, opposite Mint Mall, Chungam." },
+      { id: "resthotel", t: "Ask the hotels if some of you can wait there", n: "Early check-in at Capital Residency on 30 Dec, late check-out there on 31 Dec, and late check-out at Hotel Fairstay on 1 Jan." },
       { id: "wonderla", t: "Check Wonderla hours for 28 Dec", n: "Google Maps shows 11 am to 6 pm." },
       { id: "train1", t: "Check train 17211 on 25 Dec before leaving", n: "Leaves Vijayawada at 5:35 pm." },
       { id: "train2", t: "Check train 07234 on the evening of 1 Jan", n: "Special trains can change time." },

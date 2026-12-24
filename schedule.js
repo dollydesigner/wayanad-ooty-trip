@@ -59,10 +59,30 @@
     function item(st, id, iid) {
       const d = day(id), b = d.items.find(i => i.id === iid);
       if (b) return b;
+      if (iid === "hdrop" || iid === "hpick") { const at = d.rest.at, nm = place(st, at).name; return { id: iid, kind: "hotel", at, min: 15, name: (iid === "hdrop" ? "Drop at " : "Pick up from ") + nm }; }
       const c = st.custom[iid];
       return { id: iid, kind: "stop", at: (c.ll || c.near) ? iid : null, name: c.name, min: c.min, custom: true, pri: 2 };
     }
     const isOn = (st, id, it) => { const e = (dst(st, id).i || {})[it.id] || {}; return e.on === undefined ? !it.off : !!e.on; };
+    /* What those who cannot manage a place do there: "all" = come along, "car" = wait in the car, "hotel" = stay at the hotel. */
+    const way = (st, id, it) => ((dst(st, id).i || {})[it.id] || {}).w || it.wait || (it.hard ? "car" : "all");
+    /* One drop before the first "hotel" place and, where the day ends elsewhere, one pickup after the last.
+       A detour over 45 minutes is not worth it: then they stay from the morning, or until the last place of the day. */
+    function care(st, id, ids) {
+      const d = day(id); if (!d.rest) return null;
+      const on = ids.map(i => item(st, id, i)).filter(it => isOn(st, id, it)), h = on.filter(it => it.kind === "stop" && way(st, id, it) === "hotel"); if (!h.length) return null;
+      const at = d.rest.at, go = on.filter(it => it.at), home = d.start.at === at, min = (x, y) => travel(st, x, y, d).min, extra = (x, y) => min(x, at) + min(at, y) - min(x, y);
+      let i = go.indexOf(h[0]), j = go.indexOf(h[h.length - 1]); if (i < 0) i = 0; if (j < 0) j = go.length - 1;
+      const o = { at, ask: d.rest.ask, pick: !!d.rest.pick, drop: false, stay: false, first: (go[i] || h[0]).id };
+      if (!i) o.stay = home;
+      else if (extra(go[i - 1].at, go[i].at) > 45) { o.stay = home; o.first = go[0].id; }
+      if (o.stay) o.first = on[0].id;
+      const k = go.findIndex(it => it.id === o.first), before = k > 0 ? go[k - 1].at : d.start.at;
+      o.drop = !o.stay && before !== at;
+      if (j < go.length - 1 && extra(go[j].at, go[j + 1].at) > 45) j = go.length - 1;
+      o.last = (go[j] || h[h.length - 1]).id;
+      return o;
+    }
     const buffer = st => BUFFERS[st.buf] || (Array.isArray(st.buf) ? st.buf : BUFFERS.normal);
 
     function compute(st, id) {
@@ -70,7 +90,10 @@
       const rows = [], sa = act.start || {};
       let t = sa.l !== undefined ? sa.l : (s.s !== undefined ? s.s : d.start.time), prev = d.start.at;
       rows.push({ id: "start", kind: "start", it: d.start, on: true, arr: t, leave: t, travel: 0, place: place(st, prev), act: sa, warn: [] });
-      const ids = order(st, id).concat("end");
+      const ids = order(st, id), cr = care(st, id, ids);
+      if (cr) { if (cr.pick) ids.splice(ids.indexOf(cr.last) + 1, 0, "hpick"); if (cr.drop) ids.splice(ids.indexOf(cr.first), 0, "hdrop"); }
+      ids.push("end");
+      let away = false;
       let credit = 0;                                            // part of the next drive already done before a meal stop
       const nextDrive = n => {
         for (let k = n + 1; k < ids.length; k++) {
@@ -86,6 +109,10 @@
         const end = iid === "end", it = end ? d.end : item(st, id, iid), on = end || isOn(st, id, it), e = edits[iid] || {}, a = act[iid] || {};
         const at = it.at || null, row = { id: iid, kind: end ? "end" : it.kind, it, on, act: a, edit: e, place: at ? place(st, at) : null, warn: [] };
         rows.push(row);
+        if (!end && it.kind === "stop") row.way = way(st, id, it);
+        if (cr && iid === cr.first) away = true;
+        if (iid === "hpick") away = false;
+        row.away = away && !end;
         if (!on) { const dv = travel(st, prev, at, d); row.km = dv.km; continue; }
         const dv = at ? travel(st, prev, at, d) : { min: 0, km: 0 };
         const moves = at && at !== prev && dv.min > 0;
@@ -123,7 +150,7 @@
       let last = -1; live.forEach((r, n) => { if (r.act.a !== undefined || r.act.l !== undefined) last = n; });
       live.forEach((r, n) => { r.done = n < last || (n === last && (r.act.l !== undefined || r.kind === "end")); r.here = n === last && !r.done; });
       const end = rows[rows.length - 1], target = s.t !== undefined ? s.t : d.end.target;
-      const out = { day: d, rows, live, end, finish: end.arr, target, started: last >= 0, next: live.find(r => !r.done && !r.here) || null, here: live.find(r => r.here) || null };
+      const out = { care: cr, day: d, rows, live, end, finish: end.arr, target, started: last >= 0, next: live.find(r => !r.done && !r.here) || null, here: live.find(r => r.here) || null };
       if (d.end.by) { out.margin = d.end.by - end.arr; out.level = out.margin < 15 ? "bad" : out.margin < 40 ? "warn" : "ok"; }
       else out.level = end.arr <= target ? "ok" : end.arr <= target + 60 ? "warn" : "bad";
       out.closed = live.filter(r => !r.done && !r.here && r.warn.some(w => w.k === "closed" || w.k === "show"));
@@ -149,7 +176,7 @@
       }
       return { skip, before, after: c.finish, state: s, ok: good(c), result: c };
     }
-    return { compute, suggest, travel: (st, a, b, id) => travel(st, a, b, day(id)), order, item, isOn, place, setItem, buffer, day, clone };
+    return { compute, suggest, travel: (st, a, b, id) => travel(st, a, b, day(id)), order, item, isOn, way, place, setItem, buffer, day, clone };
   }
 
   /* ---- share links and place input ---- */
@@ -174,7 +201,7 @@
       if (num(s.s)) n.s = s.s; if (num(s.t)) n.t = s.t;
       if (Array.isArray(s.o)) n.o = s.o.filter(k => typeof k === "string" && key.test(k)).slice(0, 60);
       for (const [f, ks] of [["i", ["m", "d", "u"]], ["a", ["a", "l"]]]) if (s[f] && typeof s[f] === "object") {
-        n[f] = {}; for (const [k, e] of Object.entries(s[f])) if (key.test(k) && e && typeof e === "object") { const r = n[f][k] = {}; ks.forEach(q => { if (num(e[q])) r[q] = e[q]; }); if (f === "i" && typeof e.on === "boolean") r.on = e.on; }
+        n[f] = {}; for (const [k, e] of Object.entries(s[f])) if (key.test(k) && e && typeof e === "object") { const r = n[f][k] = {}; ks.forEach(q => { if (num(e[q])) r[q] = e[q]; }); if (f === "i" && typeof e.on === "boolean") r.on = e.on; if (f === "i" && ["all", "car", "hotel"].includes(e.w)) r.w = e.w; }
       }
     }
     o.custom = {}; for (const [k, c] of Object.entries(x.custom || {})) if (/^x[a-z0-9]+$/.test(k) && c && /^d\d+$/.test(c.day)) o.custom[k] = { day: c.day, name: str(c.name, 60) || "Stop", min: num(c.min) ? c.min : 30, ll: ll(c.ll), near: key.test(c.near || "") ? c.near : undefined };

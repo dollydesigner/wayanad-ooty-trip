@@ -3,12 +3,12 @@
   --bg:#eef3ef;--card:#fff;--ink:#13241c;--ink2:#4b5f55;--line:#d3ded7;--soft:#e7efe9;--off:#7d9187;
   --band:#123d2f;--band2:#1d5241;--onband:#cfe3d9;
   --act:#0b6b4f;--acti:#0b6b4f;--focus:#c77700;
-  --ok:#1b7a43;--okb:#e0f2e6;--warn:#8a5200;--warnb:#fdf0d5;--bad:#b3261e;--badb:#fde7e4;--c:#0b7a5c;--rail:var(--c);
+  --ok:#1b7a43;--okb:#e0f2e6;--warn:#8a5200;--warnb:#fdf0d5;--bad:#b3261e;--badb:#fde7e4;--care:#6b3a86;--careb:#f4ebf9;--careline:#d9c2e6;--c:#0b7a5c;--rail:var(--c);
   --r:.8rem;--gut:1rem;--ease:cubic-bezier(.2,.8,.2,1)}
 @media(prefers-color-scheme:dark){:root{
   --bg:#0d1713;--card:#16241d;--ink:#e8f1eb;--ink2:#a9bcb2;--line:#2b3f35;--soft:#1f3229;--off:#7d9187;
   --band:#0a2a1f;--band2:#1a4535;--act:#1c7d5c;--acti:#6fd3b0;--focus:#ffc04d;
-  --ok:#7bd69b;--okb:#143324;--warn:#f5c26b;--warnb:#3a2b10;--bad:#ff9d94;--badb:#40201d}
+  --ok:#7bd69b;--okb:#143324;--warn:#f5c26b;--warnb:#3a2b10;--bad:#ff9d94;--badb:#40201d;--care:#dcb6f0;--careb:#2f2038;--careline:#5a4269}
   body{--rail:color-mix(in srgb,var(--c) 72%,#fff)}}
 *{box-sizing:border-box}
 html{font-size:17px;-webkit-text-size-adjust:100%;accent-color:var(--act);scrollbar-color:var(--off) transparent}
@@ -123,6 +123,20 @@ button:disabled{opacity:.45;cursor:default}
 .sw i:after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.2rem;height:1.2rem;border-radius:50%;background:#fff}
 .sw[aria-checked=true] i{background:var(--act)}.sw[aria-checked=true] i:after{transform:translateX(1.3rem)}
 .foot{padding:.9rem var(--gut) 0;margin-top:0}
+
+/* not baby friendly: one colour of its own, so it is never mistaken for a time warning */
+.care{background:var(--careb);border-radius:.7rem;padding:.6rem .65rem .65rem;margin-top:.55rem}
+.care p{display:flex;gap:.5rem;font-size:.94rem;line-height:1.35;color:var(--ink)}
+.care .ic,.caretop .ic{color:var(--care);margin-top:.05rem}.care b{color:var(--care)}
+.caretop h3{display:flex;gap:.5rem;color:var(--care)}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;margin-top:.55rem}
+.ways.two{grid-template-columns:1fr 1fr}
+.ways button{border:1.5px solid var(--careline);background:var(--card);border-radius:.6rem;min-height:2.85rem;padding:.25rem;font-size:.88rem;font-weight:650;line-height:1.2}
+.ways small{display:block;font-weight:500;font-size:.82rem;color:var(--ink2);margin-top:.1rem}
+.ways button[aria-pressed=true]{background:#6b3a86;border-color:#6b3a86;color:#fff}.ways button[aria-pressed=true] small{color:#ecdcf5}
+.hotel>.node{background:#6b3a86}
+.nm .awayline,.awayline{display:flex;gap:.45rem;align-items:center;color:var(--care);font-size:.9rem;font-weight:600;margin-top:.35rem}
+.awayline .ic{width:1.1rem;height:1.1rem}
 
 /* finish time, docked on top of the tabs */
 .fin{position:fixed;z-index:15;left:0;right:0;bottom:calc(3.7rem + env(safe-area-inset-bottom))}
