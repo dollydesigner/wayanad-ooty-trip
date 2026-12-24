@@ -49,7 +49,7 @@
   const gq = p => encodeURIComponent(p.q || p.ll.join(","));                              // the name Google knows, or the exact point
   const navUrl = p => p && p.ll ? `https://www.google.com/maps/dir/?api=1&destination=${gq(p)}&travelmode=driving` : null;
   const placeOf = r => r.place ? (r.place.near && !r.place.ll ? E.place(st, r.place.near) : r.place) : null;
-  const navBtn = (r, cls, label) => { const u = navUrl(placeOf(r)); return u ? `<a class="btn ${cls || ""}" href="${u}" target="_blank" rel="noopener">${label || "Navigate"}</a>` : ""; };
+  const navBtn = (r, cls, label) => { const u = navUrl(placeOf(r)); return u ? `<a class="btn ${cls || ""}" href="${u}" target="_blank" rel="noopener">${IC.nav}${label || "Navigate"}</a>` : ""; };
   const nameOf = r => (r.it.hotel || r.kind === "end" || r.kind === "start") && st.places && r.it.at && st.places[r.it.at] && st.places[r.it.at].name ? st.places[r.it.at].name : r.it.name;
   const finishName = c => c.day.end.by ? c.end.place.name : c.day.end.hotel ? "Hotel" : c.day.id === "d10" ? "Home" : "Back";
   function warnText(r, w) {
@@ -60,22 +60,29 @@
   const after = () => { const c = E.compute(st, cur); return `${finishName(c)} by ${clock(c.finish)}.`; };
   const finAfter = (id, patch) => { const c = E.compute(E.setItem(st, cur, id, patch), cur); return `${finishName(c)} by ${clock(c.finish)}.`; };
 
+  const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const IC = { nav: svg('<path d="M20 4 4 10.5l7 2.5 2.5 7z"/>'), more: svg('<path d="M5 7h14M5 12h14M5 17h8"/>'), call: svg('<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>'), pin: svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), tick: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), warn: svg('<path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1"/>'), info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'), add: svg('<path d="M12 5v14M5 12h14"/>'), send: svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 13v6h14v-6"/>') };
+  const flag = (k, t) => `<div class="flag ${k}">${k === "ok" ? IC.info : IC.warn}<span>${t}</span></div>`;
+  const stepper = (a, id, v, less, val, more) => `<div class="stepper"><button data-a="${a}" data-id="${id}" data-v="-${v}" aria-label="${less}">−${v}</button><b>${val}</b><button data-a="${a}" data-id="${id}" data-v="${v}" aria-label="${more}">+${v}</button></div>`;
+  const tool = (icon, label, attrs, tag) => `<${tag || "button"} class="tool" ${attrs}>${icon}${label}</${tag || "button"}>`;
+  const navTool = r => { const u = navUrl(placeOf(r)); return u ? tool(IC.nav, "Navigate", `href="${u}" target="_blank" rel="noopener" aria-label="Navigate to ${esc(nameOf(r))}"`, "a") : ""; };
+
   /* ---------- live card ---------- */
   function liveCard(c) {
-    const m = minsOn(c.day), n = c.next, here = c.here; let k, h, big, btn, planned;
+    const m = minsOn(c.day), n = c.next, here = c.here; let h, big, btn, planned;
     if (!c.started) {
-      planned = c.rows[0].leave; k = "First"; h = esc(nameOf(c.rows[0])); big = (c.day.start.train ? "Due at " : "Leave at ") + clock(planned);
+      planned = c.rows[0].leave; h = esc(nameOf(c.rows[0])); big = (c.day.start.train ? "Due at " : "Leave at ") + clock(planned);
       btn = `<button class="btn go wide" data-a="left" data-id="start">${c.day.start.train ? "Train has arrived" : "We have left"}</button>`;
     } else if (here) {
-      planned = here.leave; k = "You are at"; h = esc(nameOf(here)); big = "Leave by " + clock(planned) + (n ? `, then ${esc(nameOf(n))}` : "");
+      planned = here.leave; h = "You are at " + esc(nameOf(here)); big = "Leave by " + clock(planned) + (n ? `, then ${esc(nameOf(n))}` : "");
       btn = `<button class="btn go wide" data-a="left" data-id="${here.id}">We have left</button>`;
     } else if (n) {
-      planned = n.arr; k = "Next"; h = esc(nameOf(n)); big = "Arrive about " + clock(planned) + (n.kind !== "end" && n.leave > n.arr ? `, leave ${clock(n.leave)}` : "");
+      planned = n.arr; h = "Next: " + esc(nameOf(n)); big = "Arrive about " + clock(planned) + (n.kind !== "end" && n.leave > n.arr ? `, leave ${clock(n.leave)}` : "");
       btn = navBtn(n, "half go") + `<button class="btn half ${placeOf(n) ? "" : "go"}" data-a="arrived" data-id="${n.id}">${n.kind === "meal" ? "We have stopped" : "We have arrived"}</button>`;
-    } else return `<section class="card now"><div class="k">Done</div><h3>That is all for today</h3><p>You reached ${esc(nameOf(c.end))} at ${clock(c.finish)}.</p></section>`;
-    const behind = m - planned, tell = behind >= 10 ? `<div class="flag warn">You are about ${dur(behind)} behind the plan. <button class="btn wide" style="margin-top:.4rem" data-a="late" data-v="${Math.ceil(behind / 5) * 5}">Move the plan to the time now</button>${behind >= 30 ? '<small style="display:block;margin-top:.4rem;font-weight:500">Already further along? Find that stop below, open its Details and tap "We are here now".</small>' : ""}</div>` : "";
-    return `<section class="card now" aria-label="Right now"><div class="k">${k} · now ${clock(m, true)}</div><h3>${h}</h3><p class="big">${big}</p><div class="btns">${btn}</div>${tell}
-      <div class="step"><span>Running late?</span><button data-a="late" data-v="15">+15</button><button data-a="late" data-v="30">+30</button><button data-a="late" data-v="60">+1 h</button></div></section>`;
+    } else return `<section class="now"><h3>That is all for today</h3><p class="big">You reached ${esc(nameOf(c.end))} at ${clock(c.finish)}.</p></section>`;
+    const behind = m - planned, tell = behind >= 10 ? `<div class="behind"><p>${IC.warn}<span>About ${dur(behind)} behind the plan</span></p><button class="btn wide" data-a="late" data-v="${Math.ceil(behind / 5) * 5}">Move the plan to the time now</button>${behind >= 30 ? '<small>Already further along? Find that stop below, open its Details and tap "We are here now".</small>' : ""}</div>` : "";
+    return `<section class="now" aria-label="Right now"><h3>${h}</h3><p class="big">${big}</p><p class="clock">It is ${clock(m, true)} now</p><div class="btns">${btn}</div>${tell}
+      <div class="late"><span>Running late?</span><div class="stepper"><button data-a="late" data-v="15" aria-label="Add 15 minutes">+15</button><button data-a="late" data-v="30" aria-label="Add 30 minutes">+30</button><button data-a="late" data-v="60" aria-label="Add 1 hour">+1 h</button></div></div></section>`;
   }
   function addLate(v) {
     const c = E.compute(st, cur); let id, key, base;
@@ -91,38 +98,38 @@
     const c = E.compute(st, cur), d = c.day, isToday = todayId() === cur, dt = new Date(d.date + "T00:00"); let n = 0;
     let h = `<div class="dayhead"><h2>${esc(d.title)}</h2><p>${DAYNAMES[dt.getDay()]}, ${esc(d.short)}${isToday ? " · today" : ""}</p></div>`;
     if (isToday) h += liveCard(c);
+    h += '<ol class="line">';
     for (const r of c.rows) {
       const it = r.it, id = r.id, nm = esc(nameOf(r));
-      if (r.on && r.travel > 0 && id !== "start") h += `<div class="leg"><span>${r.moves || !r.place ? "Drive" : "Extra time"} ${dur(r.travel)}${r.km && r.moves ? ` · ${Math.round(r.km)} km` : ""}${r.guess ? " (estimate)" : ""}</span><button data-a="drive" data-id="${id}" data-v="-10" aria-label="Drive 10 minutes less">−10</button><button data-a="drive" data-id="${id}" data-v="10" aria-label="Drive 10 minutes more">+10</button></div>`;
+      if (r.on && r.travel > 0 && id !== "start") h += `<li class="leg"><span>${r.moves || !r.place ? "Drive" : "Extra time"} ${dur(r.travel)}${r.km && r.moves ? ` · ${Math.round(r.km)}\u00a0km` : ""}${r.guess ? " (estimate)" : ""}</span><div class="stepper small"><button data-a="drive" data-id="${id}" data-v="-10" aria-label="Drive to ${nm}: 10 minutes less">−10</button><button data-a="drive" data-id="${id}" data-v="10" aria-label="Drive to ${nm}: 10 minutes more">+10</button></div></li>`;
       if (r.kind === "stop" && r.on) n++;
-      const num = r.kind === "stop" ? `<span class="num">${r.on ? n : "–"}</span>` : "";
-      const cls = `card stop ${r.on ? "" : "off"} ${r.done ? "done" : ""} ${r.here ? "here" : ""}`;
+      const node = `<span class="node" aria-hidden="true">${r.done ? IC.tick : r.kind === "stop" && r.on ? n : ""}</span>`;
+      const cls = `stop ${id === "start" ? "first" : id === "end" ? "last" : r.kind} ${r.on ? "" : "off"} ${r.done ? "done" : ""} ${r.here ? "here" : ""}`;
       if (id === "start") {
-        h += `<section class="${cls}"><div class="row1"><div class="time">${clock(r.leave)}<small>${it.train ? "arrives" : "start"}</small></div><div class="nm"><h3>${nm}</h3></div></div>
-          <div class="step"><span>${it.train ? "Train time" : "Start time"}</span><button data-a="start" data-v="-15">−15</button><b>${clock(r.leave, true)}</b><button data-a="start" data-v="15">+15</button></div></section>`;
+        h += `<li class="${cls}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3><p class="time" data-t="${id}">${clock(r.leave)}</p></div></div>
+          ${r.done ? "" : `<div class="ctl">${stepper("start", "", 15, "15 minutes earlier", it.train ? "Train time" : "Start time", "15 minutes later")}</div>`}</li>`;
         continue;
       }
       if (id === "end") {
         const by = d.end.by;
-        h += `<section class="${cls}"><div class="row1"><div class="time">${clock(r.arr)}<small>arrive</small></div><div class="nm"><h3>${nm}</h3>${it.train ? `<p>${esc(it.train)}, ${clock(by)}</p>` : ""}</div></div>
-          ${it.warn ? `<div class="flag bad">${esc(it.warn)}</div>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${it.at === "mysuru" && !(st.places || {}).mysuru ? '<div class="flag warn">Hotel not saved yet. The plan uses Mysuru railway station.</div>' : ""}
-          <div class="btns">${navBtn(r, "half")}${it.at === "mysuru" || it.hotel ? `<button class="btn half" data-a="hotel" data-id="${it.at}">Set hotel place</button>` : ""}</div></section>`;
+        h += `<li class="${cls}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3><p class="time" data-t="${id}">${clock(r.arr)}</p>${it.train ? `<p>${esc(it.train)}, ${clock(by)}</p>` : ""}</div></div>
+          ${it.warn ? flag("bad", esc(it.warn)) : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${it.at === "mysuru" && !(st.places || {}).mysuru ? flag("warn", "Hotel not saved yet. The plan uses Mysuru railway station.") : ""}
+          <div class="btns">${navBtn(r, "half")}${it.at === "mysuru" || it.hotel ? `<button class="btn half" data-a="hotel" data-id="${it.at}">${IC.pin}Set hotel place</button>` : ""}</div></li>`;
         continue;
       }
-      h += `<section class="${cls}" id="s-${id}"><div class="row1"><div class="time">${r.on ? `${clock(r.arr)}<small>leave ${clock(r.leave, true)}</small>` : "Skipped"}</div>
-        <div class="nm"><h3>${num}${nm}</h3></div><button class="sw" role="switch" aria-checked="${!!r.on}" aria-label="${nm}: ${r.on ? "going" : "skipped"}" data-a="toggle" data-id="${id}"><i></i>${r.on ? "Going" : "Skipped"}</button></div>`;
+      const details = tool(IC.more, "Details", `data-a="more" data-id="${id}" aria-label="Details and order: ${nm}"`);
+      h += `<li class="${cls}" id="s-${id}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3>${r.on ? `<p class="time" data-t="${id}">${clock(r.arr, r.leave >= 1440 && r.arr >= 1440)} <span>to ${clock(r.leave)}</span></p>` : ""}</div>${r.on ? "" : details}<button class="sw" role="switch" aria-checked="${!!r.on}" aria-label="${nm}: ${r.on ? "going" : "skipped"}" data-a="toggle" data-id="${id}"><i></i>${r.on ? "Going" : "Skipped"}</button></div>`;
       if (r.on) {
-        if (it.warn) h += `<div class="flag bad">${esc(it.warn)}</div>`;
-        if (!r.done) for (const w of r.warn) h += `<div class="flag ${w.k === "short" ? "warn" : "bad"}">${warnText(r, w)}</div>`;
-        if (r.wait && !r.done) h += `<div class="flag warn">Opens at ${clock(r.begin)}. You would wait ${dur(r.wait)}.</div>`;
-        if (it.show && r.arr < it.show - 120 && !r.done && !r.here) h += `<div class="flag ok">You get here ${dur(it.show - r.arr)} before the show, so earlier stops can be longer.</div>`;
-        h += r.until ? `<div class="step"><span>Leave at</span><button data-a="until" data-id="${id}" data-v="-15">−15</button><b>${clock(r.leave, true)}</b><button data-a="until" data-id="${id}" data-v="15">+15</button></div>`
-          : `<div class="step"><span>Time here</span><button data-a="stay" data-id="${id}" data-v="-15">−15</button><b>${dur(r.min)}</b><button data-a="stay" data-id="${id}" data-v="15">+15</button></div>`;
+        if (it.warn) h += flag("bad", esc(it.warn));
+        if (!r.done) for (const w of r.warn) h += flag(w.k === "short" ? "warn" : "bad", warnText(r, w));
+        if (r.wait && !r.done) h += flag("warn", `Opens at ${clock(r.begin)}. You would wait ${dur(r.wait)}.`);
+        if (it.show && r.arr < it.show - 120 && !r.done && !r.here) h += flag("ok", `You get here ${dur(it.show - r.arr)} before the show, so earlier stops can be longer.`);
+        h += `<div class="ctl">${r.done ? "" : r.until ? stepper("until", id, 15, `Leave ${nm} 15 minutes earlier`, "Leave time", `Leave ${nm} 15 minutes later`) : stepper("stay", id, 15, `15 minutes less at ${nm}`, dur(r.min), `15 minutes more at ${nm}`)}<div class="tools">${navTool(r)}${details}</div></div>`;
       }
-      h += `<div class="btns" style="margin-top:.35rem">${r.on ? navBtn(r, "half") : ""}<button class="btn half" data-a="more" data-id="${id}">Details and order</button></div></section>`;
+      h += "</li>";
     }
-    h += `<button class="btn wide" style="width:100%" data-a="add">Add your own stop</button>`;
-    h += `<div class="btns"><button class="btn half" data-a="sharetext">Send today's times</button><button class="btn half red" data-a="resetday">Reset this day</button></div>`;
+    h += "</ol>";
+    h += `<div class="btns foot"><button class="btn wide" data-a="add">${IC.add}Add your own stop</button><button class="btn half" data-a="sharetext">${IC.send}Send ${isToday ? "today's" : "these"} times</button><button class="btn half red" data-a="resetday">Reset this day</button></div>`;
     const bad = c.level !== "ok" || c.closed.length; let a, b;
     if (d.end.by) { a = `${esc(finishName(c))} ${clock(c.finish)}`; b = c.margin < 0 ? `${dur(-c.margin)} after the train leaves` : `${dur(c.margin)} before the train`; }
     else { a = `${esc(finishName(c))} ${clock(c.finish)}`; const l = c.finish - c.target; b = l > 0 ? `${dur(l)} late` : "On time"; if (c.closed.length) b += `, ${c.closed.length} place${c.closed.length > 1 ? "s" : ""} closed`; }
@@ -142,15 +149,15 @@
     const many = Object.values(fitPick).filter(Boolean).length;
     open(`<h2>Fit the day</h2><p>${esc(finishName(old))} now: <b>${clock(old.finish)}</b></p>
       ${g.skip.length ? `<p class="note">Skipping these helps most. Untick any you want to keep.</p>${g.skip.map(x => `<label class="pick"><input type="checkbox" data-a="fitpick" data-id="${x.id}" ${fitPick[x.id] ? "checked" : ""}><span>${esc(x.name)}<small>${x.closed ? "Would be closed on arrival. " : ""}${x.saved > 0 ? "Saves about " + dur(x.saved) : ""}</small></span></label>`).join("")}` : `<p class="note">There is nothing left to skip. Start earlier, or shorten a stop.</p>`}
-      <div class="flag ${c.level === "ok" && !c.closed.length ? "ok" : "warn"}" style="font-size:1.05rem">With this plan: ${esc(finishName(c)).toLowerCase()} by ${clock(c.finish)}${c.closed.length ? `, ${c.closed.length} still closed on arrival` : ""}</div>
+      ${flag(c.level === "ok" && !c.closed.length ? "ok" : "warn", `With this plan: ${esc(finishName(c)).toLowerCase()} by ${clock(c.finish)}${c.closed.length ? `, ${c.closed.length} still closed on arrival` : ""}`)}
       ${g.skip.length && c.level !== "ok" && many === g.skip.length ? '<p class="note">Still later than your target. Start earlier, or shorten a stop.</p>' : ""}
       <div class="btns">${many ? `<button class="btn go wide" data-a="fitgo">Skip ${many === 1 ? "this place" : "these " + many + " places"}</button>` : ""}<button class="btn wide" data-a="close">Keep my plan</button></div>`);
   }
   function moreDlg(id) {
     const c = E.compute(st, cur), r = c.rows.find(x => x.id === id), it = r.it, o = E.order(st, cur), i = o.indexOf(id), live = todayId() === cur;
     const hrs = it.open || it.close ? `Open ${it.open ? clock(it.open) : ""}${it.close ? " to " + clock(it.close) : ""}${it.last && it.last !== it.close ? `. Plan to arrive before ${clock(it.last)}` : ""}.` : "";
-    open(`<h2>${esc(it.name)}</h2>${it.warn ? `<div class="flag bad">${esc(it.warn)}</div>` : ""}${hrs ? `<p>${hrs}</p>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${it.check ? `<div class="flag warn">${esc(it.check)}</div>` : ""}
-      <div class="btns">${navBtn(r, "half")}${it.tel ? `<a class="btn half" href="tel:${it.tel}">Call</a>` : ""}${live && r.on && !r.here ? `<button class="btn go wide" data-a="arrived" data-id="${id}">We are here now</button>` : ""}</div>
+    open(`<h2>${esc(it.name)}</h2>${it.warn ? flag("bad", esc(it.warn)) : ""}${hrs ? `<p>${hrs}</p>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${it.check ? flag("warn", esc(it.check)) : ""}
+      <div class="btns">${navBtn(r, "half")}${it.tel ? `<a class="btn half" href="tel:${it.tel}">${IC.call}Call</a>` : ""}${live && r.on && !r.here ? `<button class="btn go wide" data-a="arrived" data-id="${id}">We are here now</button>` : ""}</div>
       <label>Order in the day</label><div class="btns" style="margin-top:.3rem"><button class="btn half" data-a="move" data-id="${id}" data-v="-1" ${i ? "" : "disabled"}>Move earlier</button><button class="btn half" data-a="move" data-id="${id}" data-v="1" ${i < o.length - 1 ? "" : "disabled"}>Move later</button></div>
       ${r.on && !it.until ? `<label for="mm">Time here, in minutes</label><input id="mm" type="number" inputmode="numeric" min="0" max="900" step="5" value="${r.min}">` : ""}
       ${r.on ? `<div class="two"><label>We arrived at<input id="aa" type="time" value="${r.act.a !== undefined ? toInput(r.act.a) : ""}"></label><label>We left at<input id="ll" type="time" value="${r.act.l !== undefined ? toInput(r.act.l) : ""}"></label></div><p class="note">Fill these in only to correct the real times. Leave empty if not reached yet.</p>` : ""}
@@ -180,10 +187,10 @@
     const pts = whole ? ids.map(i => ({ p: E.place(st, i) })) : stopsOf(cur), d = E.day(cur), ll = x => gq(x.p);
     const src = `https://www.google.com/maps?saddr=${ll(pts[0])}&daddr=${pts.slice(1).map(ll).join("+to:")}&dirflg=d&output=embed`, app = "https://www.google.com/maps/dir/" + pts.map(ll).join("/") + "/";
     return `<div class="dayhead"><h2>${whole ? "Whole road trip" : esc(d.title)}</h2><p>${whole ? "Bengaluru to Podanur" : esc(d.short) + ", places switched on"}</p></div>
-      <div class="seg" style="margin:0 0 .6rem;grid-template-columns:1fr 1fr"><button data-a="whole" data-v="" aria-pressed="${!whole}">This day</button><button data-a="whole" data-v="1" aria-pressed="${whole}">Whole trip</button></div>
+      <div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="whole" data-v="" aria-pressed="${!whole}">This day</button><button data-a="whole" data-v="1" aria-pressed="${whole}">Whole trip</button></div>
       <div class="mapwrap">${sketch ? `<svg id="sk" role="img" aria-label="Route drawing"></svg><div class="zoom"><button data-a="zoom" data-v="1.5" aria-label="Zoom in">+</button><button data-a="zoom" data-v="0.667" aria-label="Zoom out">−</button></div>` : `<iframe class="gmap" title="Google map of the route" src="${esc(src)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`}</div>
-      <div class="btns" style="margin:0 0 .7rem"><a class="btn go wide" href="${esc(app)}" target="_blank" rel="noopener">Open this route in Google Maps</a><button class="btn wide" data-a="sketch">${sketch ? "Show Google map (needs internet)" : "Show offline drawing"}</button></div>
-      <section class="card mlist"><h3>Tap a place to navigate</h3>${pts.map((x, i) => `<a href="${navUrl(x.p)}" target="_blank" rel="noopener"><i class="num" style="font-style:normal">${LET[i]}</i><b>${esc(x.p.name)}</b><span>${x.r ? clock(x.r.arr, true) : ""}</span></a>`).join("")}</section>`;
+      <div class="btns"><a class="btn go wide" href="${esc(app)}" target="_blank" rel="noopener">${IC.nav}Open this route in Google Maps</a><button class="btn wide" data-a="sketch">${sketch ? "Show Google map (needs internet)" : "Show offline drawing"}</button></div>
+      <section class="card mlist"><h3>Tap a place to navigate</h3>${pts.map((x, i) => `<a href="${navUrl(x.p)}" target="_blank" rel="noopener"><i class="num">${LET[i]}</i><b>${esc(x.p.name)}</b><span>${x.r ? clock(x.r.arr, true) : ""}</span></a>`).join("")}</section>`;
   }
   let vb = null;
   function drawSketch() {
@@ -223,19 +230,24 @@
   function setView() {
     const [pct, pad] = E.buffer(st), b = Array.isArray(st.buf) ? "custom" : st.buf || "normal", hot = ["mysuru", "capital", "fairstay", "president"];
     const seg = (id, n, t) => `<button data-a="buf" data-v="${id}" aria-pressed="${b === id}">${n}<small>${t}</small></button>`;
-    return `<div class="dayhead"><h2>Settings</h2><p>Changes are saved on this phone</p></div>${canSave ? "" : '<div class="flag bad" style="margin-bottom:.7rem">This browser is not saving changes. Open the site in Chrome or Safari, not in private mode.</div>'}
+    return `<div class="dayhead"><h2>Settings</h2><p>Changes are saved on this phone</p></div>${canSave ? "" : '<div class="flag bad">' + IC.warn + "<span>This browser is not saving changes. Open the site in Chrome or Safari, not in private mode.</span></div>"}
       <section class="card"><h3>How much delay to expect</h3><p class="note">Added to every drive, for traffic, ghat roads and getting everyone back in the car.</p><div class="seg">${seg("light", "Light", "+20%, 5 min")}${seg("normal", "Normal", "+35%, 10 min")}${seg("heavy", "Heavy", "+60%, 15 min")}</div>
         <div class="two"><label>Extra on drives, %<input type="number" inputmode="numeric" min="0" max="200" step="5" value="${pct}" data-c="pct"></label><label>Extra per stop, min<input type="number" inputmode="numeric" min="0" max="60" step="5" value="${pad}" data-c="pad"></label></div></section>
       <section class="card"><h3>Start time each day</h3>${T.days.map(d => `<div class="trow"><span>${esc(d.short)}<small>${esc(d.start.name)}</small></span><input type="time" aria-label="Start ${esc(d.short)}" value="${toInput(((st.days || {})[d.id] || {}).s ?? d.start.time)}" data-c="start" data-id="${d.id}"></div>`).join("")}</section>
       <section class="card"><h3>Reach the hotel by</h3><p class="note">The bar turns amber or red when the plan is later than this.</p>${T.days.filter(d => !d.end.by).map(d => `<div class="trow"><span>${esc(d.short)}<small>${esc(d.end.name)}</small></span><input type="time" aria-label="Target ${esc(d.short)}" value="${toInput(((st.days || {})[d.id] || {}).t ?? d.end.target)}" data-c="target" data-id="${d.id}"></div>`).join("")}</section>
       <section class="card"><h3>Hotels</h3>${hot.map(i => { const p = E.place(st, i); return `<div class="trow"><span>${esc(p.name)}<small>${p.moved ? "Your location" : i === "mysuru" ? "Not saved yet" : "From Google Maps"}</small></span><button class="btn" data-a="hotel" data-id="${i}">Change</button></div>`; }).join("")}</section>
       <section class="card"><h3>Display</h3><div class="btns"><button class="btn half" data-a="h24">${st.h24 ? "Use 12-hour clock" : "Use 24-hour clock"}</button><button class="btn half" data-a="big">${st.big ? "Normal text" : "Larger text"}</button></div></section>
-      <section class="card"><h3>Share and back up</h3><p class="note">The link carries your whole plan, including your own stops and saved places. Others can open it on their phones.</p><div class="btns"><button class="btn go wide" data-a="share">Share my plan</button><button class="btn half" data-a="backup">Save backup file</button><button class="btn half" data-a="restore">Load backup file</button></div><input id="file" type="file" accept=".json,application/json" hidden></section>
+      <section class="card"><h3>Share and back up</h3><p class="note">The link carries your whole plan, including your own stops and saved places. Others can open it on their phones.</p><div class="btns"><button class="btn go wide" data-a="share">${IC.send}Share my plan</button><button class="btn half" data-a="backup">Save backup file</button><button class="btn half" data-a="restore">Load backup file</button></div><input id="file" type="file" accept=".json,application/json" hidden></section>
       <section class="card"><h3>Start again</h3><div class="btns"><button class="btn half red" data-a="resetday">Reset ${esc(E.day(cur).short)}</button><button class="btn half red" data-a="resetall">Reset everything</button></div></section>
       <p class="note pad">Drive times are estimates: Google Maps' quickest usual time for the main drives, OpenStreetMap roads for short ones, plus your delay setting. Opening hours were read from Google Maps and travel sites on 24 Dec 2026 and can change. Road data © OpenStreetMap contributors.</p>`;
   }
 
   /* ---------- draw ---------- */
+  let shown = { day: "", t: {} };
+  function markMoved() {
+    const t = {}; view.querySelectorAll("[data-t]").forEach(e => { const k = e.dataset.t, x = t[k] = e.textContent; if (shown.day === cur && shown.t[k] && shown.t[k] !== x) e.classList.add("moved"); });
+    shown = { day: cur, t };
+  }
   function render() {
     const f = document.activeElement, key = f && view.contains(f) && f.dataset.a ? [f.dataset.a, f.dataset.id || "", f.dataset.v || ""] : null, today = todayId();
     document.documentElement.classList.toggle("big", !!st.big); document.documentElement.style.setProperty("--c", E.day(cur).color);
@@ -246,6 +258,7 @@
     const hot = T.checks.filter(c => c.hot && !(st.checks || {})[c.id]).length; $("#hot").hidden = !hot; $("#hot").textContent = hot;
     view.innerHTML = tab === "map" ? mapView() : tab === "todo" ? todoView() : tab === "set" ? setView() : planView();
     if (tab === "map" && sketch) drawSketch();
+    if (tab === "plan") markMoved();
     if (key) { const g = [...view.querySelectorAll(`[data-a="${key[0]}"]`)].find(x => (x.dataset.id || "") === key[1] && (x.dataset.v || "") === key[2]); if (g) g.focus({ preventScroll: true }); }
   }
   const showDay = () => { const b = $('#days [aria-current="true"]'); if (b) b.scrollIntoView({ block: "nearest", inline: "center" }); };

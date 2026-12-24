@@ -27,6 +27,13 @@
 </nav>
 <dialog id="dlg"></dialog>
 <noscript><p class="pad">This page needs JavaScript turned on.</p></noscript>
+<script>
+/* If a file does not arrive on a weak signal, say so and offer another try. */
+addEventListener("error", function (e) {
+  if (!e.target || e.target.tagName !== "SCRIPT") return;
+  document.getElementById("view").innerHTML = '<div class="pad"><h2>The plan did not load</h2><p class="note">The signal may be weak. Your saved changes are safe on this phone.</p><div class="btns"><button class="btn go wide" onclick="location.reload()">Try again</button></div></div>';
+}, true);
+</script>
 <script src="trip-data.js"></script>
 <script src="routes.js"></script>
 <script src="schedule.js"></script>

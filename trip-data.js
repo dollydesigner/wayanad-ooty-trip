@@ -118,7 +118,7 @@
           { id: "dinner", kind: "meal", name: "Dinner", min: 45, into: 45 }
         ],
         end: { at: "capital", target: h(21), name: "Capital Residency, Sultan Bathery", hotel: 1, note: "No meals are included at this hotel." } },
-      { id: "d7", date: "2026-12-31", short: "31 Dec", title: "Wayanad to Ooty", color: "#c46a00", factor: 1.5, tour: 1,
+      { id: "d7", date: "2026-12-31", short: "31 Dec", title: "Wayanad to Ooty", color: "#a85700", factor: 1.5, tour: 1,
         start: { at: "capital", time: h(8), name: "Check out, leave the hotel" },
         items: [
           { id: "bfast", kind: "meal", name: "Breakfast outside", min: 45, into: 10, note: "The hotel plan has no meals, so stop on the way." },

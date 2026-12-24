@@ -1,5 +1,5 @@
 /* Keeps the site working without signal. Uses the newest version when online, the saved copy otherwise. */
-const NAME = "trip-guide-1", FILES = ["./", "index.html", "style.css", "app.js", "schedule.js", "trip-data.js", "routes.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const NAME = "trip-guide-2", FILES = ["./", "index.html", "style.css", "app.js", "schedule.js", "trip-data.js", "routes.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("trip-guide-") && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
