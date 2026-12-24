@@ -1,0 +1,245 @@
+{
+ "places": {
+  "eluru": [
+   16.70739,
+   81.08945
+  ],
+  "bza": [
+   16.51868,
+   80.61997
+  ],
+  "ypr": [
+   13.02375,
+   77.55171
+  ],
+  "stay": [
+   13.071469,
+   77.626831
+  ],
+  "moa": [
+   13.07063,
+   77.59142
+  ],
+  "bhartiya": [
+   13.08343,
+   77.64335
+  ],
+  "lumbini": [
+   13.04337,
+   77.60918
+  ],
+  "iskcon": [
+   13.00963,
+   77.5511
+  ],
+  "lalbagh": [
+   12.94942,
+   77.58468
+  ],
+  "cubbon": [
+   12.97525,
+   77.59289
+  ],
+  "nandi": [
+   13.37074,
+   77.68406
+  ],
+  "adiyogi": [
+   13.48644,
+   77.70694
+  ],
+  "wonderla": [
+   12.83504,
+   77.40082
+  ],
+  "mysuru": [
+   12.31627,
+   76.6454
+  ],
+  "palace": [
+   12.30516,
+   76.65517
+  ],
+  "chamundi": [
+   12.27251,
+   76.67072
+  ],
+  "brindavan": [
+   12.42327,
+   76.57451
+  ],
+  "srirangapatna": [
+   12.42004,
+   76.69686
+  ],
+  "banasura": [
+   11.67,
+   75.95778
+  ],
+  "meenmutty": [
+   11.67772,
+   75.93568
+  ],
+  "pookode": [
+   11.54068,
+   76.02708
+  ],
+  "enooru": [
+   11.52969,
+   76.01544
+  ],
+  "lakkidi": [
+   11.5122,
+   76.01893
+  ],
+  "honey": [
+   11.54523,
+   76.0318
+  ],
+  "capital": [
+   11.6638,
+   76.26137
+  ],
+  "kanthanpara": [
+   11.52393,
+   76.15269
+  ],
+  "soochipara": [
+   11.50898,
+   76.16389
+  ],
+  "kandi": [
+   11.50265,
+   76.11091
+  ],
+  "attamala": [
+   11.50004,
+   76.15956
+  ],
+  "teagarden": [
+   11.57802,
+   76.14921
+  ],
+  "fairstay": [
+   11.39829,
+   76.72186
+  ],
+  "pykara": [
+   11.4729,
+   76.60415
+  ],
+  "pine": [
+   11.44009,
+   76.65968
+  ],
+  "ootylake": [
+   11.40584,
+   76.68788
+  ],
+  "botanical": [
+   11.41888,
+   76.71139
+  ],
+  "rose": [
+   11.40632,
+   76.70898
+  ],
+  "teafactory": [
+   11.41187,
+   76.72084
+  ],
+  "eagle": [
+   11.41202,
+   76.72045
+  ],
+  "doddabetta": [
+   11.40073,
+   76.73582
+  ],
+  "president": [
+   10.99273,
+   76.96052
+  ],
+  "podanur": [
+   10.96401,
+   76.98897
+  ],
+  "zipline": [
+   11.50391,
+   76.14597
+  ]
+ },
+ "days": {
+  "d1": [
+   "eluru",
+   "bza"
+  ],
+  "d2": [
+   "ypr",
+   "stay",
+   "moa",
+   "bhartiya",
+   "lumbini",
+   "iskcon",
+   "lalbagh",
+   "cubbon"
+  ],
+  "d3": [
+   "stay",
+   "nandi",
+   "adiyogi"
+  ],
+  "d4": [
+   "stay",
+   "wonderla"
+  ],
+  "d5": [
+   "stay",
+   "mysuru",
+   "palace",
+   "chamundi",
+   "brindavan",
+   "srirangapatna"
+  ],
+  "d6": [
+   "mysuru",
+   "banasura",
+   "meenmutty",
+   "pookode",
+   "enooru",
+   "lakkidi",
+   "honey",
+   "capital"
+  ],
+  "d7": [
+   "capital",
+   "kanthanpara",
+   "soochipara",
+   "kandi",
+   "attamala",
+   "teagarden",
+   "zipline",
+   "fairstay"
+  ],
+  "d8": [
+   "fairstay",
+   "pykara",
+   "pine",
+   "ootylake",
+   "botanical",
+   "rose",
+   "teafactory",
+   "eagle",
+   "doddabetta",
+   "president"
+  ],
+  "d9": [
+   "president",
+   "podanur"
+  ],
+  "d10": [
+   "bza",
+   "eluru"
+  ]
+ }
+}

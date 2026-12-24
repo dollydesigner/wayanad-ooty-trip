@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Trip Guide</title>
+<meta name="description" content="Day-by-day trip plan with a map and times that recalculate.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123d2f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="bar"><h1 id="htitle">Family Trip Guide</h1><button id="undo" class="ghost" disabled>Undo</button></div>
+  <nav id="days" aria-label="Trip days"></nav>
+</header>
+<main id="view" tabindex="-1"><p class="pad">Loading the plan…</p></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<nav id="tabs" aria-label="Sections">
+  <button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Plan</button>
+  <button data-tab="map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Map</button>
+  <button data-tab="todo"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>To do<i id="hot" hidden></i></button>
+  <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
+</nav>
+<dialog id="dlg"></dialog>
+<noscript><p class="pad">This page needs JavaScript turned on.</p></noscript>
+<script src="trip-data.js"></script>
+<script src="routes.js"></script>
+<script src="schedule.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
