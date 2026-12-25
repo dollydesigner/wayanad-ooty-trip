@@ -61,7 +61,7 @@
   const finAfter = (id, patch) => { const c = E.compute(E.setItem(st, cur, id, patch), cur); return `${finishName(c)} by ${clock(c.finish)}.`; };
 
   const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const IC = { nav: svg('<path d="M20 4 4 10.5l7 2.5 2.5 7z"/>'), more: svg('<path d="M5 7h14M5 12h14M5 17h8"/>'), call: svg('<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>'), pin: svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), tick: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), warn: svg('<path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1"/>'), info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'), baby: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9 10.5v.1M15 10.5v.1M9 14.8c1.8 1.6 4.2 1.6 6 0M12 3.5c-1.6 1-1.4 3 .4 3"/>'), home: svg('<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/>'), add: svg('<path d="M12 5v14M5 12h14"/>'), send: svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 13v6h14v-6"/>') };
+  const IC = { nav: svg('<path d="M20 4 4 10.5l7 2.5 2.5 7z"/>'), more: svg('<path d="M5 7h14M5 12h14M5 17h8"/>'), call: svg('<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>'), pin: svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), tick: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), warn: svg('<path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1"/>'), info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'), baby: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9 10.5v.1M15 10.5v.1M9 14.8c1.8 1.6 4.2 1.6 6 0M12 3.5c-1.6 1-1.4 3 .4 3"/>'), photo: svg('<path d="M3.5 5.5h17v13h-17zM4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.3" r="1.4"/>'), home: svg('<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/>'), add: svg('<path d="M12 5v14M5 12h14"/>'), send: svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 13v6h14v-6"/>') };
   const flag = (k, t) => `<div class="flag ${k}">${k === "ok" ? IC.info : IC.warn}<span>${t}</span></div>`;
   const stepper = (a, id, v, less, val, more) => `<div class="stepper"><button data-a="${a}" data-id="${id}" data-v="-${v}" aria-label="${less}">−${v}</button><b>${val}</b><button data-a="${a}" data-id="${id}" data-v="${v}" aria-label="${more}">+${v}</button></div>`;
   const tool = (icon, label, attrs, tag) => `<${tag || "button"} class="tool" ${attrs}>${icon}${label}</${tag || "button"}>`;
@@ -83,6 +83,30 @@
     const h = hardRows(c); if (h.filter(r => !r.it.far).length < 2 || !c.day.rest) return "";
     const b = (w, t) => `<button data-a="wayall" data-v="${w}" aria-pressed="${h.every(r => r.way === w)}">${t}<small>${finishName(c)} ${clock(E.compute(allWay(st, w), cur).finish)}</small></button>`;
     return `<section class="card caretop"><h3>${IC.baby}${h.length} ${h.length > 1 ? "places are" : "place is"} not baby friendly</h3><p class="note">${h.map(r => esc(nameOf(r))).join(", ")}. Where should those not going wait?</p><div class="ways two">${b("car", "All: wait in car")}${b("hotel", "All: stay at hotel")}</div></section>`;
+  }
+
+  /* ---------- photos ---------- */
+  const PH = window.PHOTOS || {}, pics = it => PH[it.at] || [], src = (it, n, small) => `img/${it.at}-${n + 1}${small ? "s" : ""}.webp`;
+  const near = d => ({ d2: "Bengaluru", d3: "Chikkaballapur", d4: "Bengaluru", d5: "Mysuru", d6: "Wayanad", d7: "Wayanad", d8: "Ooty" }[d] || "");
+  const googlePics = r => { const nm = T.places[r.it.at].name; return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(nm + " " + (["pykara", "pine", "ootylake", "rose"].includes(r.it.at) ? "Ooty" : near(cur)))}`; };
+  const mapPage = r => { const p = placeOf(r); return `https://www.google.com/maps/search/?api=1&query=${gq(p)}`; };
+  const hasPics = r => r.kind === "stop" && !r.it.custom && !!T.places[r.it.at];
+  function strip(r) {
+    if (!hasPics(r) || r.done) return "";
+    const p = pics(r.it), nm = esc(nameOf(r));
+    if (!p.length) return `<a class="nopic" href="${esc(googlePics(r))}" target="_blank" rel="noopener">${IC.photo}<span>See photos on Google</span></a>`;
+    return `<button class="pics" data-a="photos" data-id="${r.id}" aria-label="Photos of ${nm}">${p.slice(0, 3).map((x, n) => `<img src="${src(r.it, n, 1)}" width="264" height="198" loading="lazy" alt="">`).join("")}</button>`;
+  }
+  function photosDlg(id, n) {
+    const c = E.compute(st, cur), all = c.rows.filter(hasPics), list = all.filter(r => r.on).concat(all.filter(r => !r.on)); if (!list.length) return;
+    let i = list.findIndex(r => r.id === id); if (i < 0) i = 0;
+    const r = list[i], it = r.it, p = pics(it), nm = esc(nameOf(r)), nx = list[(i + 1) % list.length], pv = list[(i + list.length - 1) % list.length];
+    open(`<h2 tabindex="-1" autofocus>${nm}</h2><p>${r.on ? `Going: ${clock(r.arr)} to ${clock(r.leave)}` : `Not in this day's plan${elsewhere(r) ? ". " + elsewhere(r) : ""}`}</p>
+      ${p.length ? `<div class="gal" role="group" aria-label="Photos, swipe sideways">${p.map((x, k) => `<figure><img src="${src(it, k)}" style="background-image:url(${src(it, k, 1)})" ${k ? 'loading="lazy"' : ""} alt="${nm}, photo ${k + 1} of ${p.length}"><figcaption>${k + 1} of ${p.length}. Photo: <a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[0])}</a>, ${x[2] ? `<a href="${esc(x[2])}" target="_blank" rel="noopener">${esc(x[1])}</a>` : esc(x[1])}</figcaption></figure>`).join("")}</div>${p.length > 1 ? '<p class="note">Swipe the photo to see more.</p>' : ""}` : '<p class="note">No free photo of this place was found for this site. Google has photos from visitors.</p>'}
+      <div class="btns"><a class="btn half" href="${esc(googlePics(r))}" target="_blank" rel="noopener">${IC.photo}Photos on Google</a><a class="btn half" href="${esc(mapPage(r))}" target="_blank" rel="noopener">${IC.pin}Google Maps page</a></div>
+      ${it.hard ? `<div class="care"><p>${IC.baby}<span><b>Not baby friendly.</b> ${esc(it.hard)}</span></p></div>` : ""}${it.warn ? flag("bad", esc(it.warn)) : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}
+      ${r.done ? "" : `<div class="btns"><button class="btn wide ${r.on ? "red" : "go"}" data-a="phototoggle" data-id="${r.id}">${r.on ? "Drop this place" : "Add to this day"}</button></div><p class="note" style="text-align:center">${esc(finishName(c))} now ${clock(c.finish)}. ${r.on ? "Without it" : "With it"}: ${clock(E.compute(E.setItem(st, cur, r.id, { on: !r.on }), cur).finish)}.</p>`}
+      <div class="btns"><button class="btn half" data-a="photos" data-id="${pv.id}" aria-label="Previous place: ${esc(nameOf(pv))}">Previous place</button><button class="btn half" data-a="photos" data-id="${nx.id}" aria-label="Next place: ${esc(nameOf(nx))}">Next place</button><button class="btn wide" data-a="close">Close</button></div>`);
   }
 
   /* ---------- live card ---------- */
@@ -117,12 +141,13 @@
   const elsewhere = r => { const d = r.kind === "stop" && T.days.find(x => x.id !== cur && x.items.some(i => i.id === r.id && i.at === r.it.at && E.isOn(st, x.id, i))); return d ? `Planned on ${d.short}` : ""; };
   function offRow(r, nm) {
     const e = elsewhere(r);
-    return `<li class="stop off" id="s-${r.id}"><span class="node" aria-hidden="true"></span><div class="row1"><div class="nm"><h3>${nm}</h3>${e || r.it.hard ? `<p>${[e, r.it.hard ? "Not baby friendly" : ""].filter(Boolean).join(". ")}</p>` : ""}</div>${tool(IC.more, "Details", `data-a="more" data-id="${r.id}" aria-label="Details and order: ${nm}"`)}<button class="sw" role="switch" aria-checked="false" aria-label="${nm}: skipped" data-a="toggle" data-id="${r.id}"><i></i>Skipped</button></div></li>`;
+    return `<li class="stop off" id="s-${r.id}"><span class="node" aria-hidden="true"></span><div class="row1"><div class="nm"><h3>${nm}</h3>${e || r.it.hard ? `<p>${[e, r.it.hard ? "Not baby friendly" : ""].filter(Boolean).join(". ")}</p>` : ""}</div>${tool(IC.more, "Details", `data-a="more" data-id="${r.id}" aria-label="Details and order: ${nm}"`)}<button class="sw" role="switch" aria-checked="false" aria-label="${nm}: skipped" data-a="toggle" data-id="${r.id}"><i></i>Skipped</button></div>${strip(r)}</li>`;
   }
   function planView() {
     const c = E.compute(st, cur), d = c.day, isToday = todayId() === cur, dt = new Date(d.date + "T00:00"); let n = 0;
     let h = `<div class="dayhead"><h2>${esc(d.title)}</h2><p>${DAYNAMES[dt.getDay()]}, ${esc(d.short)}${isToday ? " · today" : ""}</p></div>`;
     if (isToday) h += liveCard(c);
+    if (c.rows.filter(hasPics).length > 1) h += `<div class="btns choose"><button class="btn wide" data-a="photos">${IC.photo}See photos and choose places</button></div>`;
     h += careTop(c) + '<ol class="line">';
     let extra = "", extras = 0;
     for (const r of c.rows) {
@@ -134,7 +159,7 @@
       const cls = `stop ${id === "start" ? "first" : id === "end" ? "last" : r.kind} ${r.on ? "" : "off"} ${r.done ? "done" : ""} ${r.here ? "here" : ""}`;
       if (id === "start") {
         h += `<li class="${cls}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3><p class="time" data-t="${id}">${clock(r.leave)}</p></div></div>
-          ${r.done ? "" : `<div class="ctl">${stepper("start", "", 15, "15 minutes earlier", it.train ? "Train time" : "Start time", "15 minutes later")}</div>`}${c.care && c.care.stay && !r.done ? hotelNote(c, `Some of you stay at ${esc(c.rows[0].place.name)}. ${c.care.pick ? "The pickup is added below." : "You meet them there at the end of the day."}`) : ""}</li>`;
+          ${r.done ? "" : `<div class="ctl">${stepper("start", "", 15, "15 minutes earlier", it.train ? "Train time" : "Start time", "15 minutes later")}</div>`}${it.note && !r.done ? `<p class="note">${esc(it.note)}</p>` : ""}${c.care && c.care.stay && !r.done ? hotelNote(c, `Some of you stay at ${esc(c.rows[0].place.name)}. ${c.care.pick ? "The pickup is added below." : "You meet them there at the end of the day."}`) : ""}</li>`;
         continue;
       }
       if (id === "end") {
@@ -152,6 +177,7 @@
       const details = tool(IC.more, "Details", `data-a="more" data-id="${id}" aria-label="Details and order: ${nm}"`);
       h += `<li class="${cls}" id="s-${id}">${node}<div class="row1"><div class="nm"><h3>${nm}</h3>${r.on ? `<p class="time" data-t="${id}">${clock(r.arr, r.leave >= 1440 && r.arr >= 1440)} <span>to ${clock(r.leave)}</span></p>` : ""}</div>${r.on ? "" : details}<button class="sw" role="switch" aria-checked="${!!r.on}" aria-label="${nm}: ${r.on ? "going" : "skipped"}" data-a="toggle" data-id="${id}"><i></i>${r.on ? "Going" : "Skipped"}</button></div>`;
       if (r.on) {
+        h += strip(r);
         if (it.warn) h += flag("bad", esc(it.warn));
         h += careBlock(r);
         if (!r.done) for (const w of r.warn) h += flag(w.k === "short" ? "warn" : "bad", warnText(r, w));
@@ -262,21 +288,26 @@
     const k = st.checks || {};
     return `<div class="dayhead"><h2>To do</h2><p>Tick each one when it is settled</p></div><section class="card">${T.checks.slice().sort((a, b) => !!k[a.id] - !!k[b.id]).map(c => `<label class="pick"><input type="checkbox" data-a="check" data-id="${c.id}" ${k[c.id] ? "checked" : ""}><span ${k[c.id] ? 'style="opacity:.6"' : ""}>${c.hot && !k[c.id] ? '<b style="color:var(--bad)">Important: </b>' : ""}${esc(c.t)}${c.n ? `<small>${esc(c.n)}</small>` : ""}</span></label>`).join("")}</section>`;
   }
-  const isEasy = () => !E.isOn(st, "d6", E.item(st, "d6", "soochipara")) && E.isOn(st, "d6", E.item(st, "d6", "banasura"));
+  const TOUR = ["d6", "d7", "d8"], going = s => TOUR.map(d => E.day(d).items.filter(i => i.kind === "stop" && E.isOn(s, d, i)).map(i => i.id)), planSt = v => ({ days: T.plans[v] || {} });
+  function planCard() {
+    const now = JSON.stringify(going(st)), b = (v, t, n) => { const g = going(planSt(v)); return `<button data-a="plan" data-v="${v}" aria-pressed="${JSON.stringify(g) === now}">${t}: ${g.flat().length} places<small>${n}</small><small>${TOUR.map(d => { const k = E.compute(Object.assign({}, st, planSt(v)), d); return `${esc(E.day(d).short)} ${clock(k.rows[0].leave)} to ${clock(k.finish)}`; }).join("<br>")}</small></button>`; };
+    return `<section class="card"><h3>Plan for the tour days</h3><p class="note">Changes 30 Dec, 31 Dec and 1 Jan together. All of them pass Pykara on the way to Ooty. Your own changes on those days are replaced; you can undo.</p><div class="seg plans">${b("most", "Most places", "Early starts and shorter visits. Leaves out only 900 Kandi and Kanthanpara Falls.")}${b("big", "Big sights", "Fewer places, longer visits. Has 900 Kandi. Some wait at the hotel on 30 Dec.")}${b("easy", "Easy places", "Banasura Dam, lakes and gardens. Few hard places.")}</div></section>`;
+  }
   function setView() {
     const [pct, pad] = E.buffer(st), b = Array.isArray(st.buf) ? "custom" : st.buf || "normal", hot = ["mysuru", "capital", "fairstay", "president"];
     const seg = (id, n, t) => `<button data-a="buf" data-v="${id}" aria-pressed="${b === id}">${n}<small>${t}</small></button>`;
     return `<div class="dayhead"><h2>Settings</h2><p>Changes are saved on this phone</p></div>${canSave ? "" : '<div class="flag bad">' + IC.warn + "<span>This browser is not saving changes. Open the site in Chrome or Safari, not in private mode.</span></div>"}
       <section class="card"><h3>How much delay to expect</h3><p class="note">Added to every drive, for traffic, ghat roads and getting everyone back in the car.</p><div class="seg">${seg("light", "Light", "+20%, 5 min")}${seg("normal", "Normal", "+35%, 10 min")}${seg("heavy", "Heavy", "+60%, 15 min")}</div>
         <div class="two"><label>Extra on drives, %<input type="number" inputmode="numeric" min="0" max="200" step="5" value="${pct}" data-c="pct"></label><label>Extra per stop, min<input type="number" inputmode="numeric" min="0" max="60" step="5" value="${pad}" data-c="pad"></label></div></section>
-      <section class="card"><h3>Plan for the tour days</h3><p class="note">Changes 30 Dec, 31 Dec and 1 Jan together. Both include Pykara on the way to Ooty. Your own changes on those days are replaced; you can undo.</p><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="plan" data-v="best" aria-pressed="${!isEasy()}">Big sights<small>Soochipara, zipline, 900 Kandi. Some wait at the hotel on 30 Dec.</small></button><button data-a="plan" data-v="easy" aria-pressed="${isEasy()}">Easy places<small>Banasura Dam, Honey Museum. Everyone can go to most of them.</small></button></div></section>
+      ${planCard()}
       <section class="card"><h3>Start time each day</h3>${T.days.map(d => `<div class="trow"><span>${esc(d.short)}<small>${esc(d.start.name)}</small></span><input type="time" aria-label="Start ${esc(d.short)}" value="${toInput(((st.days || {})[d.id] || {}).s ?? d.start.time)}" data-c="start" data-id="${d.id}"></div>`).join("")}</section>
       <section class="card"><h3>Reach the hotel by</h3><p class="note">The bar turns amber or red when the plan is later than this.</p>${T.days.filter(d => !d.end.by).map(d => `<div class="trow"><span>${esc(d.short)}<small>${esc(d.end.name)}</small></span><input type="time" aria-label="Target ${esc(d.short)}" value="${toInput(((st.days || {})[d.id] || {}).t ?? d.end.target)}" data-c="target" data-id="${d.id}"></div>`).join("")}</section>
       <section class="card"><h3>Hotels</h3>${hot.map(i => { const p = E.place(st, i); return `<div class="trow"><span>${esc(p.name)}<small>${p.moved ? "Your location" : i === "mysuru" ? "Not saved yet" : "From Google Maps"}</small></span><button class="btn" data-a="hotel" data-id="${i}">Change</button></div>`; }).join("")}</section>
       <section class="card"><h3>Display</h3><div class="btns"><button class="btn half" data-a="h24">${st.h24 ? "Use 12-hour clock" : "Use 24-hour clock"}</button><button class="btn half" data-a="big">${st.big ? "Normal text" : "Larger text"}</button></div></section>
+      <section class="card"><h3>Photos without signal</h3><p class="note">Small photos are saved by themselves. This also saves the large ones, about 8 MB, so use Wi-Fi.</p><div class="btns"><button class="btn wide" data-a="savephotos">${IC.photo}Save all photos on this phone</button></div></section>
       <section class="card"><h3>Share and back up</h3><p class="note">The link carries your whole plan, including your own stops and saved places. Others can open it on their phones.</p><div class="btns"><button class="btn go wide" data-a="share">${IC.send}Share my plan</button><button class="btn half" data-a="backup">Save backup file</button><button class="btn half" data-a="restore">Load backup file</button></div><input id="file" type="file" accept=".json,application/json" hidden></section>
       <section class="card"><h3>Start again</h3><div class="btns"><button class="btn half red" data-a="resetday">Reset ${esc(E.day(cur).short)}</button><button class="btn half red" data-a="resetall">Reset everything</button></div></section>
-      <p class="note pad">Drive times are estimates: Google Maps' quickest usual time for the main drives, OpenStreetMap roads for short ones, plus your delay setting. Opening hours were read from Google Maps and travel sites on 24 Dec 2026 and can change. Road data © OpenStreetMap contributors.</p>`;
+      <p class="note pad">Drive times are estimates: Google Maps times read on 24 and 25 Dec 2026 for the main drives, OpenStreetMap roads for short ones, plus your delay setting. Opening hours were read from Google Maps and travel sites on 24 Dec 2026 and can change. Photos are from Wikimedia Commons, made smaller; each one names its photographer and licence. Road data © OpenStreetMap contributors.</p>`;
   }
 
   /* ---------- draw ---------- */
@@ -319,10 +350,17 @@
       const k = E.compute(st, cur).care; toast((v === "hotel" && k ? (k.drop ? "Hotel drop" : "Hotel stay") + (k.pick ? " and pickup added. " : " added. ") : v === "car" ? "They wait in the car. " : "Everyone goes. ") + after(), true);
     },
     plan(id, v) {
-      const n = E.clone(st); n.days = n.days || {}; for (const d of ["d6", "d7", "d8"]) { const o = n.days[d] || {}, p = v === "easy" ? E.clone(T.plans.easy[d]) : {}; if (o.a) p.a = o.a; if (o.t !== undefined) p.t = o.t; n.days[d] = p; }
-      change(n, v === "easy" ? "Easy places plan set for 30 Dec to 1 Jan." : "Big sights plan set for 30 Dec to 1 Jan.");
+      const n = E.clone(st); n.days = n.days || {}; for (const d of ["d6", "d7", "d8"]) { const o = n.days[d] || {}, p = T.plans[v] ? E.clone(T.plans[v][d]) : {}; if (o.a) p.a = o.a; if (o.t !== undefined) p.t = o.t; n.days[d] = p; }
+      change(n, `${{ most: "Most places", big: "Big sights", easy: "Easy places" }[v]} plan set for 30 Dec to 1 Jan.`);
     },
     wayall(id, v) { change(allWay(st, v)); toast((v === "hotel" ? "They stay at the hotel. " : "They wait in the car. ") + after(), true); },
+    photos(id) { photosDlg(id); },
+    phototoggle(id) { A.toggle(id); photosDlg(id); },
+    async savephotos() {
+      const u = Object.keys(PH).flatMap(k => PH[k].map((x, n) => `img/${k}-${n + 1}.webp`)); let ok = 0; toast("Saving photos. Keep this page open…");
+      for (let i = 0; i < u.length; i += 4) await Promise.all(u.slice(i, i + 4).map(x => fetch(x).then(r => r.ok ? r.blob() : Promise.reject()).then(() => { ok++; }, () => { })));
+      toast(ok === u.length ? "All photos are saved on this phone." : `Saved ${ok} of ${u.length} photos. Try again with a better signal.`);
+    },
     until(id, v) { bump(id, "u", 0, +v, -900); toast(after(), true); },
     drive(id, v) { bump(id, "d", 0, +v, -600); toast(after(), true); },
     start(id, v) { const c = E.compute(st, cur), key = c.rows[0].act.l !== undefined; edit(s => { if (key) s.a.start.l += +v; else s.s = Math.max(0, c.rows[0].leave + +v); }); toast(after(), true); },
@@ -399,5 +437,8 @@
   setInterval(() => { if (tab === "plan" && !dlg.open && document.visibilityState === "visible" && todayId() === cur) render(); }, 30000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tab === "plan" && !dlg.open) render(); });
   render(); showDay(); readHash();
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { });
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(() => { });
+    navigator.serviceWorker.ready.then(r => setTimeout(() => r.active && r.active.postMessage("photos"), 4000)).catch(() => { });
+  }
 })();

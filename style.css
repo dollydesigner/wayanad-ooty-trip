@@ -138,6 +138,17 @@ button:disabled{opacity:.45;cursor:default}
 .nm .awayline,.awayline{display:flex;gap:.45rem;align-items:center;color:var(--care);font-size:.9rem;font-weight:600;margin-top:.35rem}
 .awayline .ic{width:1.1rem;height:1.1rem}
 
+/* photos */
+.choose{padding:.8rem var(--gut) 0;margin:0}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;width:100%;margin-top:.55rem;padding:0;border:0;background:none;border-radius:.6rem;overflow:hidden}
+.pics img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}
+.nopic{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;margin-top:.3rem;color:var(--acti);font-size:.94rem;font-weight:650}
+.gal{display:flex;gap:.6rem;overflow-x:auto;scroll-snap-type:x mandatory;margin:.7rem calc(var(--gut)*-1) 0;padding:0 var(--gut);scroll-padding-inline:var(--gut);overscroll-behavior-x:contain}
+.gal figure{flex:0 0 92%;margin:0;scroll-snap-align:center}.gal figure:only-child{flex-basis:100%}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:.7rem;background:var(--soft) center/cover}
+.gal figcaption{font-size:.82rem;color:var(--ink2);margin-top:.3rem;overflow-wrap:anywhere}.gal a{color:inherit}
+.seg.plans{grid-template-columns:1fr}.seg.plans button{text-align:left;padding:.6rem .8rem}.seg.plans small+small{margin-top:.25rem;font-variant-numeric:tabular-nums}
+
 .extra summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;list-style:none}
 .extra summary::-webkit-details-marker{display:none}
 .extra summary:after{content:"";width:.6rem;height:.6rem;border:solid var(--ink2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-.3rem .4rem 0 0}
@@ -165,6 +176,7 @@ button:disabled{opacity:.45;cursor:default}
 /* dialogs: a sheet at the bottom of a phone, a box in the middle of a wide screen */
 dialog{border:0;border-radius:1.2rem 1.2rem 0 0;padding:1.3rem var(--gut) calc(1.1rem + env(safe-area-inset-bottom));margin:auto auto 0;width:min(34rem,100%);max-width:none;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0009}
+dialog h2:focus{outline:0}
 dialog h2{font-size:1.3rem;line-height:1.25;margin-bottom:.4rem}
 label{display:block;font-weight:650;margin-top:.9rem}
 input,select{width:100%;min-height:3rem;border:1.5px solid var(--off);border-radius:var(--r);padding:.3rem .7rem;background:var(--card);margin-top:.25rem}

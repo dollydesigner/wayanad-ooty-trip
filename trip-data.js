@@ -22,8 +22,9 @@
     kanthanpara: { id: "kanthanpara", kind: "stop", at: "kanthanpara", name: "Kanthanpara Falls", min: 45, open: h(9), close: h(16, 30), last: h(16), pri: 2, note: "Smaller falls with an easier walk than Soochipara." },
     attamala: { id: "attamala", hard: "High glass bridge.", kind: "stop", at: "attamala", name: "Attamala Glass Bridge", min: 45, open: h(7), close: h(18), last: h(17), pri: 2, risky: 1, note: "Close to the 2024 landslide area.", warn: "May be closed. Google Maps shows a road closure on the way. Call before you go.", tel: "09745408049" }
   };
-  const pick = (on, more) => id => Object.assign({}, W[id], { off: on.includes(id) ? undefined : 1 }, more);
-  const ON6 = ["soochipara", "zipline", "kandi"], ON7 = ["lakkidi", "pookode"];
+  // on = { place: minutes } for the places that start switched on that day
+  const pick = (on, more) => id => Object.assign({}, W[id], id in on ? { min: on[id], full: W[id].min } : { off: 1 }, more);
+  const ON6 = { meenmutty: 40, banasura: 35, pookode: 35, enooru: 55, lakkidi: 10, honey: 20 }, ON7 = { teagarden: 10, soochipara: 50, attamala: 25, zipline: 25 };
   const TRIP = {
     title: "Family Trip Guide",
     places: {
@@ -73,10 +74,16 @@
     // Quickest usual time on Google Maps for the real travel day and hour (minutes). The delay setting is added on top.
     google: {
       "eluru>bza": 65, "bza>eluru": 65, "ypr>stay": 30, "stay>moa": 14, "moa>stay": 14, "stay>nandi": 70, "nandi>adiyogi": 55,
-      "stay>wonderla": 80, "wonderla>stay": 90, "stay>palace": 150, "stay>mysuru": 155, "mysuru>banasura": 200, "banasura>pookode": 45,
-      "honey>capital": 60, "capital>soochipara": 80, "capital>kandi": 80, "capital>lakkidi": 55, "mysuru>capital": 130, "mysuru>soochipara": 210, "mysuru>kandi": 210,
-      "kandi>soochipara": 35, "kandi>zipline": 30, "honey>kandi": 60, "soochipara>pykara": 180, "kandi>pykara": 180, "pookode>pykara": 180, "honey>pykara": 180, "banasura>pykara": 200,
-      "kandi>fairstay": 225, "pykara>fairstay": 55, "fairstay>pykara": 50, "ootylake>president": 180, "pine>president": 190, "doddabetta>president": 180, "president>podanur": 10
+      "stay>wonderla": 80, "wonderla>stay": 90, "stay>palace": 150, "stay>mysuru": 155, "mysuru>banasura": 200, "banasura>pookode": 45, "honey>capital": 60,
+      "capital>soochipara": 80, "capital>kandi": 80, "capital>lakkidi": 55, "mysuru>capital": 130, "mysuru>soochipara": 210, "mysuru>kandi": 210, "kandi>soochipara": 35,
+      "kandi>zipline": 30, "honey>kandi": 60, "soochipara>pykara": 205, "kandi>pykara": 205, "pookode>pykara": 190, "honey>pykara": 190, "banasura>pykara": 200,
+      "kandi>fairstay": 225, "pykara>fairstay": 55, "fairstay>pykara": 50, "ootylake>president": 180, "pine>president": 190, "doddabetta>president": 180, "president>podanur": 10,
+      "mysuru>meenmutty": 221, "mysuru>kanthanpara": 210, "meenmutty>banasura": 11, "pookode>enooru": 26, "honey>enooru": 28, "enooru>lakkidi": 33, "lakkidi>honey": 14,
+      "lakkidi>pookode": 16, "capital>attamala": 86, "capital>enooru": 80, "capital>kanthanpara": 59, "soochipara>attamala": 13, "attamala>zipline": 7, "attamala>kandi": 35,
+      "zipline>kanthanpara": 49, "attamala>kanthanpara": 54, "kanthanpara>soochipara": 57, "kandi>kanthanpara": 55, "kanthanpara>pykara": 183, "zipline>pykara": 197, "attamala>pykara": 200,
+      "teagarden>pykara": 175, "enooru>pykara": 217, "lakkidi>pykara": 206, "fairstay>rose": 12, "rose>pine": 33, "pine>ootylake": 22, "ootylake>botanical": 16,
+      "botanical>pine": 31, "botanical>doddabetta": 21, "doddabetta>teafactory": 13, "doddabetta>eagle": 13, "ootylake>teafactory": 25, "ootylake>eagle": 25, "teafactory>president": 190,
+      "eagle>president": 190
     },
     days: [
       { id: "d1", date: "2026-12-25", short: "25 Dec", title: "Eluru to the train", color: "#5b6b73", factor: 1.2,
@@ -124,24 +131,24 @@
           { id: "srirangapatna", kind: "stop", at: "srirangapatna", name: "Srirangapatna: Daria Daulat", min: 60, off: 1, pri: 3, note: "Tipu Sultan's summer palace. It is on the road from Bengaluru, so move it before Mysore Palace if you add it.", check: "Check closing time, about 5 pm." },
           { id: "dinner", kind: "meal", name: "Dinner", min: 45, off: 1 }
         ],
-        end: { at: "mysuru", target: h(20, 30), name: "Mysuru hotel", hotel: 1, note: "Sleep early. The tour cab comes at 6:00 am tomorrow." } },
+        end: { at: "mysuru", target: h(20, 30), name: "Mysuru hotel", hotel: 1, note: "Sleep early. The tour cab comes at 5:00 am tomorrow." } },
       { id: "d6", date: "2026-12-30", short: "30 Dec", title: "Mysuru to Wayanad", color: "#0b7a5c", rest: { at: "capital", ask: "early check-in" }, factor: 1.5, tour: 1,
-        start: { at: "mysuru", time: h(6), name: "Tour cab pickup, Mysuru" },
+        start: { at: "mysuru", time: h(5), name: "Tour cab pickup, Mysuru", note: "Leaving before 5:00 does not help: forest roads into Wayanad are shut at night, usually until 6:00 am. Ask the driver which road he takes." },
         items: [
           { id: "bfast", kind: "meal", name: "Breakfast on the way", min: 45, into: 75 },
-          ...["teagarden", "soochipara"].map(pick(ON6, { plan: "hotel" })),
-          { id: "lunch", kind: "meal", name: "Lunch", min: 50 },
-          ...["zipline", "kandi", "attamala", "kanthanpara", "lakkidi", "pookode", "honey", "banasura", "meenmutty", "enooru"].map(pick(ON6, { plan: "hotel" })),
+          ...["banasura", "meenmutty"].map(pick(ON6)),
+          { id: "lunch", kind: "meal", name: "Lunch", min: 45 },
+          ...["pookode", "enooru", "lakkidi", "honey", "teagarden", "soochipara", "zipline", "kandi", "attamala", "kanthanpara"].map(pick(ON6)),
           { id: "dinner", kind: "meal", name: "Dinner", min: 45, into: 45 }
         ],
         end: { at: "capital", target: h(21), name: "Capital Residency, Sultan Bathery", hotel: 1, note: "No meals are included at this hotel." } },
       { id: "d7", date: "2026-12-31", short: "31 Dec", title: "Wayanad to Ooty", color: "#a85700", rest: { at: "capital", pick: 1, ask: "late check-out" }, factor: 1.5, tour: 1,
-        start: { at: "capital", time: h(7), name: "Check out, leave the hotel" },
+        start: { at: "capital", time: h(6), name: "Check out, leave the hotel" },
         items: [
-          { id: "bfast", kind: "meal", name: "Breakfast outside", min: 45, into: 10, note: "The hotel plan has no meals, so stop on the way." },
-          ...["lakkidi", "pookode", "honey", "banasura", "meenmutty", "enooru", "teagarden", "soochipara", "attamala", "zipline", "kandi", "kanthanpara"].map(pick(ON7, { far: 1 })),
-          { id: "lunch", kind: "meal", name: "Lunch on the way", min: 45, into: 60 },
-          { id: "pykara", hard: "Long walk from the parking, then many steps down.", kind: "stop", at: "pykara", name: "Pykara Falls", min: 60, open: h(8, 30), close: h(17, 30), last: h(16, 45), pri: 1, far: 1, keep: 1, note: "On the Gudalur to Ooty road, so there is no extra driving. Last entry is about 4:45 pm. A battery car covers part of the walk." },
+          { id: "bfast", kind: "meal", name: "Breakfast outside", min: 30, into: 10, note: "The hotel plan has no meals, so stop on the way." },
+          ...["teagarden", "soochipara", "attamala", "zipline", "kandi", "kanthanpara", "lakkidi", "pookode", "honey", "banasura", "meenmutty", "enooru"].map(pick(ON7, { far: 1 })),
+          { id: "lunch", kind: "meal", name: "Quick lunch on the way", min: 30, into: 60 },
+          { id: "pykara", hard: "Long walk from the parking, then many steps down.", kind: "stop", at: "pykara", name: "Pykara Falls", min: 45, full: 60, open: h(8, 30), close: h(17, 30), last: h(16, 45), pri: 1, far: 1, keep: 1, note: "On the Gudalur to Ooty road, so there is no extra driving. Last entry is about 4:45 pm, so leave the zipline by about 11:15 am. A battery car covers part of the walk." },
           { id: "pine", kind: "stop", at: "pine", name: "Pine Forest", min: 30, open: h(8), close: h(18), last: h(17, 45), pri: 2, off: 1, note: "On the same road, closer to Ooty. Add it if you leave Pykara by 4:30 pm." },
           { id: "ootylake", kind: "stop", at: "ootylake", name: "Ooty Lake boating", min: 60, open: h(9), close: h(18), last: h(17, 15), pri: 2, off: 1, note: "In Ooty, near the hotel." },
           { id: "rose", hard: "Terraces with many steps.", kind: "stop", at: "rose", name: "Rose Garden", min: 45, open: h(7), close: h(18, 30), last: h(18), pri: 3, off: 1, far: 1, note: "Terraced garden with many steps." },
@@ -149,16 +156,16 @@
         ],
         end: { at: "fairstay", target: h(21), name: "Hotel Fairstay, Ooty", hotel: 1, note: "Forest and ghat road. Try to pass Gudalur before dark. Ooty nights are very cold." } },
       { id: "d8", date: "2027-01-01", short: "1 Jan", title: "Ooty to Coimbatore", color: "#1f5fbf", rest: { at: "fairstay", pick: 1, ask: "late check-out" }, factor: 1.4, tour: 1,
-        start: { at: "fairstay", time: h(8), name: "Breakfast done, leave the hotel" },
+        start: { at: "fairstay", time: h(7), name: "Breakfast done, leave the hotel" },
         items: [
-          { id: "pine", kind: "stop", at: "pine", name: "Pine Forest", min: 30, open: h(8), close: h(18), last: h(17, 45), pri: 2, note: "Short walk and photos." },
-          { id: "ootylake", kind: "stop", at: "ootylake", name: "Ooty Lake boating", min: 60, open: h(9), close: h(18), last: h(17, 15), pri: 1, note: "Expect a boat queue on New Year's Day." },
-          { id: "rose", hard: "Terraces with many steps.", kind: "stop", at: "rose", name: "Rose Garden", min: 40, open: h(7), close: h(18, 30), last: h(18), pri: 3, note: "Terraced garden with many steps." },
+          { id: "rose", hard: "Terraces with many steps.", kind: "stop", at: "rose", name: "Rose Garden", min: 30, full: 40, open: h(7), close: h(18, 30), last: h(18), pri: 3, note: "Terraced garden with many steps." },
+          { id: "botanical", kind: "stop", at: "botanical", name: "Botanical Garden", min: 60, full: 75, open: h(8), close: h(18, 30), last: h(17, 45), pri: 1, note: "Large lawns and old trees." },
+          { id: "ootylake", kind: "stop", at: "ootylake", name: "Ooty Lake boating", min: 50, full: 60, open: h(9), close: h(18), last: h(17, 15), pri: 1, note: "Expect a boat queue on New Year's Day." },
+          { id: "pine", kind: "stop", at: "pine", name: "Pine Forest", min: 25, full: 30, open: h(8), close: h(18), last: h(17, 45), pri: 2, note: "Short walk and photos." },
           { id: "lunch", kind: "meal", name: "Lunch", min: 50 },
-          { id: "botanical", kind: "stop", at: "botanical", name: "Botanical Garden", min: 75, open: h(8), close: h(18, 30), last: h(17, 45), pri: 1, note: "Large lawns and old trees." },
-          { id: "teafactory", kind: "stop", at: "teafactory", name: "Tea Factory and Museum", min: 40, open: h(9), close: h(18), last: h(17, 30), pri: 2, note: "See tea being made, with tasting. Easy for everyone." },
-          { id: "eagle", hard: "Adventure rides, not for babies. The Tea Factory beside it is easy.", kind: "stop", at: "eagle", name: "Eagles Dare Adventures", min: 45, open: h(9, 30), close: h(18), last: h(17, 15), pri: 3, off: 1, note: "Zipline and sky cycle, right beside the Tea Factory. Rides cost extra." },
-          { id: "doddabetta", kind: "stop", at: "doddabetta", name: "Doddabetta Peak", min: 40, open: h(7), close: h(18), last: h(17, 30), pri: 1, note: "Highest point in the Nilgiris. Clearest in the morning, and cold.", check: "Hours from travel sites." },
+          { id: "teafactory", kind: "stop", at: "teafactory", name: "Tea Factory and Museum", min: 30, full: 40, open: h(9), close: h(18), last: h(17, 30), pri: 2, note: "See tea being made, with tasting. Easy for everyone." },
+          { id: "eagle", hard: "Adventure rides, not for babies. The Tea Factory beside it is easy.", kind: "stop", at: "eagle", name: "Eagles Dare Adventures", min: 35, full: 45, open: h(9, 30), close: h(18), last: h(17, 15), pri: 3, note: "Zipline and sky cycle, right beside the Tea Factory. Rides cost extra." },
+          { id: "doddabetta", kind: "stop", at: "doddabetta", name: "Doddabetta Peak", min: 30, full: 40, open: h(7), close: h(18), last: h(17, 30), pri: 1, note: "Highest point in the Nilgiris. Clearest in the morning, and cold.", check: "Hours from travel sites." },
           { id: "pykara", hard: "Long walk from the parking, then many steps down.", kind: "stop", at: "pykara", name: "Pykara Falls", min: 60, open: h(8, 30), close: h(17, 30), last: h(16, 45), pri: 3, off: 1, note: "Planned on 31 Dec, on the way in. From here it means driving out and back." },
           { id: "dinner", kind: "meal", name: "Dinner on the way", min: 45, into: 110 }
         ],
@@ -172,23 +179,15 @@
         items: [{ id: "lunch", kind: "meal", name: "Lunch in Vijayawada", min: 45, off: 1 }],
         end: { at: "eluru", target: h(17), name: "Home, Eluru" } }
     ],
-    // Two ways to do the three tour days. "best" is the plan above; "easy" changes it to places everyone can manage.
-    plans: {
-      easy: {
-        d6: { o: ["bfast", "banasura", "lunch", "pookode", "lakkidi", "honey", "dinner"], i: { soochipara: { on: false }, zipline: { on: false }, kandi: { on: false }, banasura: { on: true }, pookode: { on: true }, lakkidi: { on: true }, honey: { on: true } } },
-        d7: { s: h(8), o: ["bfast", "pykara", "lunch", "pine", "ootylake", "rose"], i: { lakkidi: { on: false }, pookode: { on: false }, pine: { on: true }, ootylake: { on: true }, rose: { on: true } } },
-        d8: { o: ["botanical", "teafactory", "lunch", "doddabetta", "dinner"], i: { pine: { on: false }, ootylake: { on: false }, rose: { on: false } } }
-      }
-    },
     checks: [
       { id: "podanur", t: "Agency: drop at Podanur by 10:15 am on 2 Jan", n: "Their plan says an evening drop at Coimbatore station, but train 07234 leaves Podanur at 11:12 am.", hot: 1 },
-      { id: "swap", t: "Agency: agree the new order of places", n: "30 Dec: Soochipara, zipline, 900 Kandi, tea gardens. 31 Dec: leave at 7:00 am, Lakkidi, Pookode, then Pykara on the way to Ooty. 1 Jan: Ooty only.", hot: 1 },
-      { id: "pickup", t: "Agency: exact pickup point in Mysuru, 6:00 am on 30 Dec", n: "Give them your Mysuru hotel name. Save it here too, in Settings.", hot: 1 },
+      { id: "swap", t: "Agency: agree the new order of places", n: "30 Dec, 5:00 am: Banasura, Meenmutty, Pookode, Tribal Village, Lakkidi, Honey Museum. 31 Dec, 6:00 am: tea gardens, Soochipara, Attamala bridge, zipline, then Pykara on the way to Ooty. 1 Jan, 7:00 am: Ooty only.", hot: 1 },
+      { id: "pickup", t: "Agency: exact pickup point in Mysuru, 5:00 am on 30 Dec", n: "Give them your Mysuru hotel name. Save it here too, in Settings.", hot: 1 },
       { id: "attamala", t: "Is Attamala Glass Bridge open?", n: "Google Maps shows a road closure on the way. Ask the driver to use 900 Kandi's glass bridge if it is shut.", hot: 1 },
       { id: "epass", t: "Agency: Ooty e-pass for the cab", n: "Vehicles from outside the Nilgiris need one. The agency or driver should have it before 31 Dec." },
       { id: "mysuruhotel", t: "Save the Mysuru hotel in Settings", n: "Until then the plan uses Mysuru railway station." },
       { id: "capital", t: "Confirm Capital Residency is the one in Sultan Bathery", n: "Google Maps shows it at Capital Tower, opposite Mint Mall, Chungam." },
-      { id: "resthotel", t: "Ask the hotels if some of you can wait there", n: "Early check-in at Capital Residency on 30 Dec, about 10 am, before Soochipara. Late check-out at Hotel Fairstay on 1 Jan if some stay back." },
+      { id: "resthotel", t: "Ask the hotels if some of you can wait there", n: "The plan has them wait in the car at hard places. If you choose the hotel instead, ask Capital Residency for a late check-out on 31 Dec, and Hotel Fairstay on 1 Jan." },
       { id: "wonderla", t: "Check Wonderla hours for 28 Dec", n: "Google Maps shows 11 am to 6 pm." },
       { id: "train1", t: "Check train 17211 on 25 Dec before leaving", n: "Leaves Vijayawada at 5:35 pm." },
       { id: "train2", t: "Check train 07234 on the evening of 1 Jan", n: "Special trains can change time." },
@@ -197,6 +196,22 @@
       { id: "meds", t: "Medicines, including for motion sickness on ghat roads" },
       { id: "cash", t: "Cash for entry tickets, jeeps and parking", n: "Entry tickets, boating, jeeps, lunch and dinner are not in the tour price." }
     ]
+  };
+  // Other ways to do the three tour days, with longer visits. The days above are the "most places" plan.
+  const plan = (id, time, order, w) => {
+    const d = TRIP.days.find(x => x.id === id), o = order.split(" "), i = {};
+    for (const it of d.items) {
+      const on = o.includes(it.id), e = {};
+      if (on === !!it.off) e.on = on;
+      if (on && (it.full || it.min) !== it.min) e.m = it.full;
+      if (on && w && it.hard) e.w = w;
+      if (Object.keys(e).length) i[it.id] = e;
+    }
+    return { s: time, o, i };
+  };
+  TRIP.plans = {
+    big: { d6: plan("d6", h(6), "bfast soochipara lunch zipline kandi dinner", "hotel"), d7: plan("d7", h(7), "bfast lakkidi pookode lunch pykara"), d8: plan("d8", h(7, 45), "pine ootylake rose lunch botanical teafactory doddabetta dinner") },
+    easy: { d6: plan("d6", h(6), "bfast banasura lunch pookode lakkidi honey dinner"), d7: plan("d7", h(8), "bfast pykara lunch pine ootylake rose"), d8: plan("d8", h(8), "botanical teafactory lunch doddabetta dinner") }
   };
   root.TRIP = TRIP;
   if (typeof module !== "undefined") module.exports = TRIP;

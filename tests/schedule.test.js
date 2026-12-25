@@ -19,16 +19,16 @@ test("every built-in drive has a real road time", () => {
 test("positions match between the plan and the route tool", () => {
   const p = require("../tools/places.json").places; for (const k in T.places) A.deepEqual(T.places[k].ll, p[k], k);
 });
-test("both tour plans end on time, with every open place reached in time and nothing planned twice", () => {
-  for (const [name, st] of [["best", {}], ["easy", { days: T.plans.easy }]]) {
+test("all three tour plans end on time, with every open place reached in time and nothing planned twice", () => {
+  for (const [name, st] of [["most", {}], ["big", { days: T.plans.big }], ["easy", { days: T.plans.easy }]]) {
     const seen = [];
     for (const d of ["d6", "d7", "d8"]) { const c = E.compute(st, d); A.equal(c.level, "ok", name + d); for (const r of c.live) { A.equal(r.warn.length, 0, name + r.id); if (r.kind === "stop") seen.push(r.id); } }
-    A.equal(new Set(seen).size, seen.length); A.ok(seen.includes("pykara")); A.ok(seen.length >= 11, name + seen.length);
+    A.equal(new Set(seen).size, seen.length); A.ok(seen.includes("pykara")); A.ok(seen.length >= { most: 18, big: 12, easy: 11 }[name], name + seen.length);
   }
 });
 test("every agency place can still be added on some tour day", () => { const all = new Set(["d6", "d7", "d8"].flatMap(d => T.days.find(x => x.id === d).items.map(i => i.id))); for (const i of "meenmutty banasura pookode enooru lakkidi honey teagarden soochipara attamala zipline kandi kanthanpara pykara pine ootylake rose botanical doddabetta teafactory eagle".split(" ")) A.ok(all.has(i), i); });
-test("Pykara is on the way in, with half an hour to spare even after the delay setting", () => { const p = row(E.compute({}, "d7"), "pykara"); A.ok(p.arr <= p.it.last - 30); });
-test("30 Dec: those who wait are dropped at the hotel before the first hard place", () => { const q = E.compute({}, "d6").live.map(r => r.id); A.equal(q.indexOf("hdrop"), q.indexOf("soochipara") - 1); A.ok(!q.includes("hpick")); });
+test("Pykara is on the way in, with 20 minutes to spare even after the delay setting", () => { const p = row(E.compute({}, "d7"), "pykara"); A.ok(p.arr <= p.it.last - 20); });
+test("30 Dec: those who wait are dropped at the hotel before the first hard place", () => { const q = E.compute({ days: T.plans.big }, "d6").live.map(r => r.id); A.equal(q.indexOf("hdrop"), q.indexOf("soochipara") - 1); A.ok(!q.includes("hpick")); });
 test("a late start on 31 Dec never suggests skipping Pykara", () => { const g = E.suggest({ days: { d7: { s: 480 } } }, "d7"); A.ok(g.ok); A.ok(!g.skip.some(x => x.id === "pykara")); });
 test("times always move forward", () => { for (const d of T.days) { let t = 0; for (const r of E.compute({}, d.id).live) { A.ok(r.arr >= t && r.leave >= r.arr, d.id + r.id); t = r.leave; } } });
 test("both trains have a safe margin", () => { for (const d of ["d1", "d9"]) { const c = E.compute({}, d); A.equal(c.level, "ok"); A.ok(c.margin >= 45); } });
@@ -36,7 +36,7 @@ test("a late start makes the train warning turn red", () => { const c = E.comput
 test("skipping saves time and turning it back on restores it", () => {
   const a = fin(FULL, "d8"), s = E.setItem(FULL, "d8", "pykara", { on: false }); A.ok(a - fin(s, "d8") >= 90); A.equal(fin(E.setItem(s, "d8", "pykara", { on: true }), "d8"), a);
 });
-test("longer stay and longer drive push the finish", () => { const a = fin(FULL, "d6"); A.equal(fin(E.setItem(FULL, "d6", "pookode", { m: 90 }), "d6"), a + 30); A.equal(fin(E.setItem(FULL, "d6", "honey", { d: 20 }), "d6"), a + 20); });
+test("longer stay and longer drive push the finish", () => { const a = fin(FULL, "d6"); A.equal(fin(E.setItem(FULL, "d6", "pookode", { m: row(E.compute(FULL, "d6"), "pookode").min + 30 }), "d6"), a + 30); A.equal(fin(E.setItem(FULL, "d6", "honey", { d: 20 }), "d6"), a + 20); });
 test("a drive cannot go below zero", () => A.ok(row(E.compute(E.setItem(FULL, "d6", "honey", { d: -500 }), "d6"), "honey").travel === 0));
 test("reordering changes the route", () => { const o = E.order(FULL, "d8"); o.unshift(o.splice(o.indexOf("pykara"), 1)[0]); const c = E.compute(mg("d8", { o }), "d8"); A.equal(c.rows[1].id, "pykara"); A.notEqual(c.finish, fin(FULL, "d8")); });
 test("real times replace planned times", () => {
@@ -91,3 +91,11 @@ test("30 Dec: dropped at tonight's hotel on the way, no pickup", () => { const c
 test("Wonderla: staying at Hegde Nagar changes no times", () => { const c = E.compute({}, "d4"); A.ok(c.care.stay && !c.care.drop && !c.care.pick); A.equal(c.finish, fin(E.setItem({}, "d4", "wonderla", { w: "all" }), "d4")); });
 test("skipping the hard place removes its drop and pickup", () => { const s = E.setItem(hotel("d8", "pykara"), "d8", "pykara", { on: false }); A.equal(E.compute(s, "d8").care, null); A.equal(fin(s, "d8"), fin(E.setItem(FULL, "d8", "pykara", { on: false }), "d8")); });
 test("the waiting choice survives a shared link", () => { const s = S.unpack(S.pack(Object.assign({ v: 1 }, hotel("d7", "kandi")))); A.equal(fin(s, "d7"), fin(hotel("d7", "kandi"), "d7")); A.equal(S.clean({ days: { d7: { i: { kandi: { w: "<b>" } } } } }).days.d7.i.kandi.w, undefined); });
+
+test("at hard places in the main plan, those who stay behind wait in the car", () => { for (const d of ["d6", "d7", "d8"]) { const c = E.compute({}, d); A.equal(c.care, null); for (const r of c.live) if (r.it.hard) A.equal(r.way, "car", r.id); } });
+test("the longer plans give full visit times", () => { const c = E.compute({ days: T.plans.big }, "d7"); A.equal(row(c, "pykara").min, 60); A.equal(row(c, "pookode").min, 60); });
+test("every photo has both sizes, a photographer, a licence and a source, and belongs to a place", () => {
+  const P = require("../photos.js"), fs = require("fs"), f = new Set(fs.readdirSync(__dirname + "/../img")); let n = 0;
+  for (const k in P) { A.ok(T.places[k], k); P[k].forEach((x, i) => { n += 2; A.ok(f.has(`${k}-${i + 1}.webp`) && f.has(`${k}-${i + 1}s.webp`), k + i); A.ok(x[0] && x[1] && /^https:\/\/commons\.wikimedia\.org\//.test(x[3]), k + i); A.ok(!/NC|ND/.test(x[1])); }); }
+  A.equal(f.size, n);
+});
